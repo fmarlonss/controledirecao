@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Utilizações · Controle de Atas e Empenhos{% endblock %}
+
+{% block content %}
+
+<!-- Cabeçalho da Página -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h4 fw-bold mb-1">Utilizações</h1>
+        <p class="text-muted small mb-0">
+            Controle das utilizações dos empenhos, notas fiscais e valores executados.
+        </p>
+    </div>
+
+    <a href="{% url 'arp:utilizacao_create' %}"
+       class="btn btn-brand btn-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+        <i class="bi bi-plus-lg"></i>
+        <span>Nova Utilização</span>
+    </a>
+
+</div>
+
+
+<!-- Tabela de Utilizações -->
+<div class="card overflow-hidden">
+
+    <!-- Cabeçalho da Tabela -->
+    <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+
+        <span class="fw-semibold small d-inline-flex align-items-center gap-2 text-brand">
+            <i class="bi bi-table"></i>
+            <span>Relação de Utilizações</span>
+        </span>
+
+        <span class="badge rounded-pill badge-brand">
+            {{ utilizacoes|length }} registro(s)
+        </span>
+
+    </div>
+
+
+    <!-- Conteúdo da Tabela -->
+    <div class="table-responsive">
+
+        <table class="table table-hover table-custom align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Número do Empenho</th>
+                    <th>Ata de Registro de Preço</th>
+                    <th>Fornecedor</th>
+                    <th>Data da Utilização</th>
+                    <th>Nota Fiscal</th>
+                    <th>Data da NF</th>
+                    <th class="text-end">Valor Utilizado</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for u in utilizacoes %}
+
+                    <tr>
+
+                        <td class="text-muted">{{ u.id }}</td>
+
+                        <td class="fw-bold text-nowrap text-brand">
+                            {{ u.empenho.numero }}
+                        </td>
+
+                        <td class="text-nowrap">{{ u.empenho.ata.numero }}</td>
+
+                        <td>{{ u.empenho.ata.fornecedor }}</td>
+
+                        <td class="text-nowrap">{{ u.data_utilizacao|date:"d/m/Y" }}</td>
+
+                        <td class="text-nowrap">{{ u.nota_fiscal }}</td>
+
+                        <td class="text-nowrap">{{ u.data_nota_fiscal|date:"d/m/Y" }}</td>
+
+                        <td class="text-end valor-utilizado">
+                            R$ {{ u.total_utilizado|floatformat:2 }}
+                        </td>
+
+                        <!-- Ações -->
+                        <td class="text-end text-nowrap">
+
+                            <div class="btn-group btn-group-sm"
+                                 role="group"
+                                 aria-label="Ações da utilização {{ u.id }}">
+
+                                <a href="{% url 'arp:utilizacao_detail' u.pk %}"
+                                   class="btn btn-outline-brand"
+                                   title="Ver detalhes">
+                                    <i class="bi bi-eye"></i>
+                                    <span class="d-none d-xl-inline ms-1">Detalhes</span>
+                                </a>
+
+                                <a href="{% url 'arp:utilizacao_update' u.pk %}"
+                                   class="btn btn-brand"
+                                   title="Editar utilização">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span class="d-none d-xl-inline ms-1">Editar</span>
+                                </a>
+
+                                <a href="{% url 'arp:utilizacao_delete' u.pk %}"
+                                   class="btn btn-outline-brand"
+                                   title="Excluir utilização">
+                                    <i class="bi bi-trash"></i>
+                                    <span class="d-none d-xl-inline ms-1">Excluir</span>
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>
+                            Nenhuma utilização encontrada.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Rodapé -->
+    <div class="card-footer bg-white border-top py-3 px-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <span class="small text-muted">
+                Total de registros: <strong class="text-dark">{{ utilizacoes|length }}</strong>
+            </span>
+
+            <span class="small text-muted">
+                Controle de Utilizações · Sistema de Gestão de ARPs
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes da Ata {{ ata.numero }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Ata {{ ata.numero }}</h1>
+    <p class="text-muted mb-0">Processo: {{ ata.processo }} · Fornecedor: {{ ata.fornecedor }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'arp:ata_update' ata.pk %}" class="btn btn-primary btn-sm">Editar</a>
+    <a href="{% url 'arp:ata_list' %}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Valor Total da Ata</div>
+        <div class="h5 fw-bold mb-0">R$ {{ ata.valor_total|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Saldo de Empenho (a Empenhar)</div>
+        <div class="h5 fw-bold text-primary mb-0">R$ {{ ata.saldo_a_empenhar|floatformat:2 }}</div>
+        <div class="small text-muted mt-1">Empenhado: R$ {{ ata.valor_empenhado|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Utilizado</div>
+        <div class="h5 fw-bold text-warning mb-0">R$ {{ ata.valor_utilizado|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Saldo Geral a Utilizar</div>
+        <div class="h5 fw-bold text-success mb-0">R$ {{ ata.saldo_a_utilizar|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Dados Gerais da Ata</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4"><strong>Setor:</strong> {{ ata.setor.nome }}</div>
+      <div class="col-md-4"><strong>Início da Vigência:</strong> {{ ata.inicio_vigencia|date:"d/m/Y" }}</div>
+      <div class="col-md-4"><strong>Validade:</strong> {{ ata.validade|date:"d/m/Y" }} ({{ ata.status }})</div>
+      <div class="col-md-4"><strong>Cota:</strong> {{ ata.cota|default:"—" }}</div>
+      <div class="col-md-8"><strong>Objeto:</strong> {{ ata.objeto }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">Itens da Ata e Saldo por Produto</div>
+  <div class="table-responsive">
+    <table class="table table-hover table-striped align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Código</th>
+          <th>Produto</th>
+          <th>Marca</th>
+          <th>Unidade</th>
+          <th>Qtd. Ata</th>
+          <th>Empenhado (Qtd.)</th>
+          <th>Saldo do Produto (Qtd.)</th>
+          <th>Valor Unit.</th>
+          <th>Total do Item</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in ata.itens.all %}
+        <tr>
+          <td class="fw-semibold">{{ item.codigo }}</td>
+          <td>{{ item.produto }}</td>
+          <td>{{ item.marca|default:"—" }}</td>
+          <td>{{ item.unidade }}</td>
+          <td>{{ item.quantidade }}</td>
+          <td>{{ item.quantidade_empenhada }}</td>
+          <td class="fw-semibold text-primary">{{ item.saldo_quantidade }}</td>
+          <td>R$ {{ item.valor_unitario|floatformat:2 }}</td>
+          <td class="fw-semibold">R$ {{ item.valor_decreto|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" class="text-center text-muted py-4">Nenhum item cadastrado nesta ata.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

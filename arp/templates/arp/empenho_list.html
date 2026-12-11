@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+
+{% block title %}Empenhos · Controle de Atas e Empenhos{% endblock %}
+
+{% block content %}
+
+<!-- Cabeçalho da Página -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h4 fw-bold mb-1 text-brand">
+            Empenhos
+        </h1>
+
+        <p class="text-muted small mb-0">
+            Visualização de empenhos, ata vinculada, valores, utilização e saldo.
+        </p>
+    </div>
+
+    <a href="{% url 'arp:empenho_create' %}"
+       class="btn btn-brand btn-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+
+        <i class="bi bi-plus-lg"></i>
+        <span>Novo Empenho</span>
+
+    </a>
+
+</div>
+
+
+<!-- Filtros de Pesquisa -->
+<div class="card mb-4">
+
+    <div class="card-header bg-white border-bottom py-3 px-4">
+
+        <span class="fw-semibold small d-inline-flex align-items-center gap-2 text-brand">
+
+            <i class="bi bi-funnel-fill"></i>
+            <span>Filtros de Pesquisa</span>
+
+        </span>
+
+    </div>
+
+    <div class="card-body p-4">
+
+        <form method="get" class="row g-3 align-items-end">
+
+            <!-- Número do Empenho -->
+            <div class="col-md-4">
+
+                <label for="{{ filtro_form.numero_empenho.id_for_label }}"
+                       class="form-label">
+
+                    {{ filtro_form.numero_empenho.label }}
+
+                </label>
+
+                <input
+                    type="text"
+                    name="{{ filtro_form.numero_empenho.html_name }}"
+                    id="{{ filtro_form.numero_empenho.id_for_label }}"
+                    value="{{ filtro_form.numero_empenho.value|default:'' }}"
+                    class="form-control"
+                    placeholder="Número do empenho">
+
+            </div>
+
+
+            <!-- Fornecedor -->
+            <div class="col-md-3">
+
+                <label for="{{ filtro_form.fornecedor.id_for_label }}"
+                       class="form-label">
+
+                    {{ filtro_form.fornecedor.label }}
+
+                </label>
+
+                <input
+                    type="text"
+                    name="{{ filtro_form.fornecedor.html_name }}"
+                    id="{{ filtro_form.fornecedor.id_for_label }}"
+                    value="{{ filtro_form.fornecedor.value|default:'' }}"
+                    class="form-control"
+                    placeholder="Fornecedor">
+
+            </div>
+
+
+            <!-- Objeto -->
+            <div class="col-md-3">
+
+                <label for="{{ filtro_form.objeto.id_for_label }}"
+                       class="form-label">
+
+                    {{ filtro_form.objeto.label }}
+
+                </label>
+
+                <input
+                    type="text"
+                    name="{{ filtro_form.objeto.html_name }}"
+                    id="{{ filtro_form.objeto.id_for_label }}"
+                    value="{{ filtro_form.objeto.value|default:'' }}"
+                    class="form-control"
+                    placeholder="Objeto">
+
+            </div>
+
+
+            <!-- Botões -->
+            <div class="col-md-2 d-flex gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-brand w-100 d-inline-flex align-items-center justify-content-center gap-1">
+
+                    <i class="bi bi-search"></i>
+                    <span>Filtrar</span>
+
+                </button>
+
+                <a
+                    href="{% url 'arp:empenho_list' %}"
+                    class="btn btn-outline-brand d-inline-flex align-items-center justify-content-center"
+                    title="Limpar filtros"
+                    aria-label="Limpar filtros">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- Indicadores Financeiros -->
+<div class="row g-3 mb-4">
+
+    <!-- Valor Geral dos Empenhos -->
+    <div class="col-md-4">
+
+        <div class="card h-100">
+
+            <div class="card-body p-3 px-4 d-flex justify-content-between align-items-center gap-3">
+
+                <div>
+                    <div class="kpi-label">
+                        Valor Geral dos Empenhos
+                    </div>
+
+                    <div class="h5 fw-bold mt-2 mb-0 text-dark">
+                        R$ {{ valor_geral_empenhado|floatformat:2 }}
+                    </div>
+                </div>
+
+                <span class="kpi-icon kpi-icon-brand">
+                    <i class="bi bi-receipt"></i>
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Total Utilizado -->
+    <div class="col-md-4">
+
+        <div class="card h-100">
+
+            <div class="card-body p-3 px-4 d-flex justify-content-between align-items-center gap-3">
+
+                <div>
+                    <div class="kpi-label">
+                        Total Utilizado
+                    </div>
+
+                    <div class="h5 fw-bold mt-2 mb-0 text-amber">
+                        R$ {{ valor_geral_utilizado|floatformat:2 }}
+                    </div>
+                </div>
+
+                <span class="kpi-icon kpi-icon-warning">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Saldo Geral -->
+    <div class="col-md-4">
+
+        <div class="card h-100">
+
+            <div class="card-body p-3 px-4 d-flex justify-content-between align-items-center gap-3">
+
+                <div>
+                    <div class="kpi-label">
+                        Saldo Geral dos Empenhos
+                    </div>
+
+                    <div class="h5 fw-bold text-success mt-2 mb-0">
+                        R$ {{ saldo_geral_empenho|floatformat:2 }}
+                    </div>
+                </div>
+
+                <span class="kpi-icon kpi-icon-success">
+                    <i class="bi bi-wallet2"></i>
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Tabela de Empenhos -->
+<div class="card overflow-hidden">
+
+    <!-- Cabeçalho da Tabela -->
+    <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+
+        <span class="fw-semibold small d-inline-flex align-items-center gap-2 text-brand">
+
+            <i class="bi bi-table"></i>
+            <span>Relação de Empenhos</span>
+
+        </span>
+
+        {% if is_paginated %}
+
+            <span class="badge rounded-pill badge-brand">
+
+                {{ page_obj.paginator.count }} registro(s)
+
+            </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Conteúdo da Tabela -->
+    <div class="table-responsive">
+
+        <table class="table table-hover table-custom align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Número do Empenho</th>
+                    <th>Ata de Registro de Preço</th>
+                    <th>Fornecedor</th>
+                    <th>Objeto</th>
+                    <th>Data do Empenho</th>
+                    <th class="text-end">Valor do Empenho</th>
+                    <th class="text-end">Utilizado</th>
+                    <th class="text-end">Saldo de Empenho</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for emp in empenhos %}
+
+                    <tr>
+
+                        <td class="fw-bold text-nowrap text-brand">
+                            {{ emp.numero }}
+                        </td>
+
+                        <td class="text-nowrap">
+                            {{ emp.ata.numero }}
+                        </td>
+
+                        <td>
+                            {{ emp.ata.fornecedor }}
+                        </td>
+
+                        <td class="objeto-cell" title="{{ emp.ata.objeto }}">
+                            {{ emp.ata.objeto }}
+                        </td>
+
+                        <td class="text-nowrap">
+                            {{ emp.data_emissao|date:"d/m/Y" }}
+                        </td>
+
+                        <td class="text-end text-nowrap">
+                            R$ {{ emp.valor_empenhado|floatformat:2 }}
+                        </td>
+
+                        <td class="text-end text-nowrap text-amber">
+                            R$ {{ emp.valor_utilizado|floatformat:2 }}
+                        </td>
+
+                        <td class="text-end text-nowrap fw-semibold text-success">
+                            R$ {{ emp.saldo|floatformat:2 }}
+                        </td>
+
+
+                        <!-- Ações -->
+                        <td class="text-end text-nowrap">
+
+                            <div class="btn-group btn-group-sm"
+                                 role="group"
+                                 aria-label="Ações do empenho {{ emp.numero }}">
+
+                                <a
+                                    href="{% url 'arp:empenho_detail' emp.pk %}"
+                                    class="btn btn-outline-brand"
+                                    title="Ver detalhes">
+
+                                    <i class="bi bi-eye"></i>
+                                    <span class="d-none d-xl-inline ms-1">
+                                        Detalhes
+                                    </span>
+
+                                </a>
+
+                                <a
+                                    href="{% url 'arp:empenho_update' emp.pk %}"
+                                    class="btn btn-brand"
+                                    title="Editar empenho">
+
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span class="d-none d-xl-inline ms-1">
+                                        Editar
+                                    </span>
+
+                                </a>
+
+                                <a
+                                    href="{% url 'arp:empenho_delete' emp.pk %}"
+                                    class="btn btn-outline-danger"
+                                    title="Excluir empenho">
+
+                                    <i class="bi bi-trash"></i>
+                                    <span class="d-none d-xl-inline ms-1">
+                                        Excluir
+                                    </span>
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">
+
+                            <i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>
+
+                            Nenhum empenho encontrado.
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Paginação -->
+    {% if is_paginated %}
+
+        <div class="card-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
+
+            <span class="small text-muted">
+
+                Página
+                <strong class="text-dark">{{ page_obj.number }}</strong>
+                de
+                <strong class="text-dark">{{ page_obj.paginator.num_pages }}</strong>
+
+                ({{ page_obj.paginator.count }} registro(s) · 8 por página)
+
+            </span>
+
+
+            <nav aria-label="Paginação do relatório">
+
+                <ul class="pagination pagination-sm mb-0">
+
+                    <!-- Página Anterior -->
+                    {% if page_obj.has_previous %}
+
+                        <li class="page-item">
+
+                            <a
+                                class="page-link"
+                                href="?page={{ page_obj.previous_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+
+                                Anterior
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Anterior</span>
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- Números das Páginas -->
+                    {% for num in page_obj.paginator.page_range %}
+
+                        {% if page_obj.number == num %}
+
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item">
+
+                                <a
+                                    class="page-link"
+                                    href="?page={{ num }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+
+                                    {{ num }}
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    <!-- Próxima Página -->
+                    {% if page_obj.has_next %}
+
+                        <li class="page-item">
+
+                            <a
+                                class="page-link"
+                                href="?page={{ page_obj.next_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+
+                                Próxima
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Próxima</span>
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

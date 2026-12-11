@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Editar Utilização{% else %}Nova Utilização{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">{% if object %}Editar Utilização #{{ object.id }}{% else %}Nova Utilização{% endif %}</h1>
+  <a href="{% url 'arp:utilizacao_list' %}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Dados da Utilização</div>
+    <div class="card-body">
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="col-md-6">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Itens da Utilização</span>
+      <button type="button" id="add-item-btn" class="btn btn-sm btn-outline-primary">+ Adicionar item</button>
+    </div>
+    <div class="card-body">
+      {{ itens_formset.management_form }}
+      {% if itens_formset.non_form_errors %}<div class="alert alert-danger">{{ itens_formset.non_form_errors }}</div>{% endif %}
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0" id="itens-table">
+          <thead class="table-light">
+            <tr>
+              <th>Item do Empenho / ARP</th>
+              <th style="width: 220px;">Quantidade Utilizada</th>
+              {% if itens_formset.can_delete %}<th style="width: 90px;">Excluir</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody id="itens-tbody">
+            {% for f in itens_formset %}
+            <tr class="item-row">
+              <td>{{ f.id }}{{ f.item_empenho }}{{ f.item_empenho.errors }}</td>
+              <td>{{ f.quantidade_utilizada }}{{ f.quantidade_utilizada.errors }}</td>
+              {% if itens_formset.can_delete %}<td class="text-center">{{ f.DELETE }}</td>{% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <template id="empty-item-template">
+        <tr class="item-row">
+          <td>{{ itens_formset.empty_form.id }}{{ itens_formset.empty_form.item_empenho }}</td>
+          <td>{{ itens_formset.empty_form.quantidade_utilizada }}</td>
+          {% if itens_formset.can_delete %}<td class="text-center">{{ itens_formset.empty_form.DELETE }}</td>{% endif %}
+        </tr>
+      </template>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{% url 'arp:utilizacao_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+
+<script>
+  function estilizarCampos(container) {
+    (container || document).querySelectorAll("input, select, textarea").forEach(function (el) {
+      if (el.type === "checkbox") el.classList.add("form-check-input");
+      else if (el.tagName === "SELECT") el.classList.add("form-select");
+      else if (el.type !== "hidden") el.classList.add("form-control");
+    });
+    if (typeof aplicarMaiuscula === "function") aplicarMaiuscula(container || document);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    estilizarCampos(document);
+    const prefix = "{{ itens_formset.prefix }}";
+    const addBtn = document.getElementById("add-item-btn");
+    const tbody = document.getElementById("itens-tbody");
+    const template = document.getElementById("empty-item-template");
+    const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+    const empenhoSelect = document.getElementById("id_empenho");
+
+    function criarLinha(index, itemId, itemLabel, qtdVal) {
+      const html = template.innerHTML.replace(/__prefix__/g, index);
+      const temp = document.createElement("tbody");
+      temp.innerHTML = html.trim();
+      const row = temp.firstElementChild;
+
+      const select = row.querySelector(`select[name="${prefix}-${index}-item_empenho"]`);
+      const qtdInput = row.querySelector(`input[name="${prefix}-${index}-quantidade_utilizada"]`);
+
+      if (select && itemId) {
+        select.innerHTML = "";
+        const opt = document.createElement("option");
+        opt.value = itemId;
+        opt.textContent = itemLabel;
+        opt.selected = true;
+        select.appendChild(opt);
+      }
+      if (qtdInput && qtdVal !== undefined && qtdVal !== null) {
+        qtdInput.value = qtdVal;
+      }
+      estilizarCampos(row);
+      return row;
+    }
+
+    if (addBtn && tbody && template && totalForms) {
+      addBtn.addEventListener("click", function () {
+        const index = parseInt(totalForms.value, 10);
+        const row = criarLinha(index, null, "", "");
+        tbody.appendChild(row);
+        totalForms.value = index + 1;
+      });
+    }
+
+    if (empenhoSelect && tbody && template && totalForms && !"{{ object.pk|default:'' }}") {
+      empenhoSelect.addEventListener("change", function () {
+        const empenhoId = this.value;
+        tbody.innerHTML = "";
+        totalForms.value = 0;
+        if (!empenhoId) return;
+
+        fetch(`/api/empenho/${empenhoId}/itens/`)
+          .then((resp) => resp.json())
+          .then((data) => {
+            (data.itens || []).forEach((item, idx) => {
+              const row = criarLinha(idx, item.id, item.label, "");
+              tbody.appendChild(row);
+            });
+            totalForms.value = (data.itens || []).length;
+          });
+      });
+    }
+  });
+</script>
+{% endblock %}

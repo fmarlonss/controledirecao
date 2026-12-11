@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Setor{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <h1 class="h4 mb-3">Confirmar exclusão</h1>
+    <p>Deseja realmente excluir o setor <strong>{{ object }}</strong>?</p>
+    <form method="post" class="d-flex gap-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+      <a href="{% url 'arp:setor_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

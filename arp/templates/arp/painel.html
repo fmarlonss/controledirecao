@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Geral · Controle de Atas e Empenhos{% endblock %}
+
+{% block content %}
+
+<!-- Cabeçalho da Página -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h4 fw-bold mb-1">Painel Geral</h1>
+        <p class="text-muted small mb-0">
+            Resumo consolidado de atas, empenhos, saldos e cadastros.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <a href="{% url 'arp:ata_create' %}"
+           class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+            <i class="bi bi-plus-lg"></i>
+            <span>Nova Ata</span>
+        </a>
+
+        <a href="{% url 'arp:empenho_create' %}"
+           class="btn btn-outline-brand btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+            <i class="bi bi-receipt-cutoff"></i>
+            <span>Novo Empenho</span>
+        </a>
+
+    </div>
+</div>
+
+
+<!-- Card de Filtros -->
+<div class="card mb-4">
+
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <span class="fw-semibold small d-inline-flex align-items-center gap-2 text-brand">
+            <i class="bi bi-funnel-fill"></i>
+            <span>Filtros de Consulta</span>
+        </span>
+    </div>
+
+    <div class="card-body p-4">
+
+        <form method="get" class="row g-3 align-items-end">
+
+            <!-- Filtro de Vigência -->
+            <div class="col-md-4">
+                <label for="{{ filtro_form.vigencia.id_for_label }}"
+                       class="form-label small fw-semibold text-secondary">
+                    {{ filtro_form.vigencia.label }}
+                </label>
+
+                <select
+                    name="{{ filtro_form.vigencia.html_name }}"
+                    id="{{ filtro_form.vigencia.id_for_label }}"
+                    class="form-select">
+                    {% for val, label in filtro_form.vigencia.field.choices %}
+                        <option value="{{ val }}"
+                            {% if filtro_form.vigencia.value == val %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Data Inicial -->
+            <div class="col-md-3">
+                <label for="{{ filtro_form.inicio_de.id_for_label }}"
+                       class="form-label small fw-semibold text-secondary">
+                    {{ filtro_form.inicio_de.label }}
+                </label>
+
+                <input
+                    type="date"
+                    name="{{ filtro_form.inicio_de.html_name }}"
+                    id="{{ filtro_form.inicio_de.id_for_label }}"
+                    value="{{ filtro_form.inicio_de.value|default:'' }}"
+                    class="form-control">
+            </div>
+
+            <!-- Data Final -->
+            <div class="col-md-3">
+                <label for="{{ filtro_form.inicio_ate.id_for_label }}"
+                       class="form-label small fw-semibold text-secondary">
+                    {{ filtro_form.inicio_ate.label }}
+                </label>
+
+                <input
+                    type="date"
+                    name="{{ filtro_form.inicio_ate.html_name }}"
+                    id="{{ filtro_form.inicio_ate.id_for_label }}"
+                    value="{{ filtro_form.inicio_ate.value|default:'' }}"
+                    class="form-control">
+            </div>
+
+            <!-- Botões -->
+            <div class="col-md-2 d-flex gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-brand w-100 d-inline-flex align-items-center justify-content-center gap-1">
+                    <i class="bi bi-search"></i>
+                    <span>Filtrar</span>
+                </button>
+
+                <a
+                    href="{% url 'arp:painel' %}"
+                    class="btn btn-outline-brand d-inline-flex align-items-center justify-content-center"
+                    title="Limpar filtros"
+                    aria-label="Limpar filtros">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- Indicadores de Atas -->
+<div class="section-heading mb-2">Atas de Registro de Preço</div>
+
+<div class="row g-3 mb-4">
+
+    <!-- Valor Geral das Atas -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body p-4 d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="kpi-label">Valor Geral das Atas</div>
+                    <div class="h4 fw-bold mt-2 mb-0 text-dark">
+                        R$ {{ valor_geral_atas|floatformat:2 }}
+                    </div>
+                </div>
+                <span class="kpi-icon kpi-icon-brand">
+                    <i class="bi bi-journal-text"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saldo a Empenhar -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body p-4 d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="kpi-label">Saldo Geral a Empenhar (Atas)</div>
+                    <div class="h4 fw-bold text-success mt-2 mb-0">
+                        R$ {{ saldo_geral_atas_empenhar|floatformat:2 }}
+                    </div>
+                </div>
+                <span class="kpi-icon kpi-icon-success">
+                    <i class="bi bi-wallet2"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saldo a Utilizar -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body p-4 d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="kpi-label">Saldo Geral a Utilizar (Atas)</div>
+                    <div class="h4 fw-bold mt-2 mb-0 text-brand">
+                        R$ {{ saldo_geral_atas_utilizar|floatformat:2 }}
+                    </div>
+                </div>
+                <span class="kpi-icon kpi-icon-brand">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Indicadores de Empenhos e Utilizações -->
+<div class="section-heading mb-2">Empenhos e Execução</div>
+
+<div class="row g-3 mb-4">
+
+    <!-- Valor Geral dos Empenhos -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body p-4 d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="kpi-label">Valor Geral dos Empenhos</div>
+                    <div class="h4 fw-bold mt-2 mb-0 text-dark">
+                        R$ {{ valor_geral_empenhos|floatformat:2 }}
+                    </div>
+                </div>
+                <span class="kpi-icon kpi-icon-brand">
+                    <i class="bi bi-receipt"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Valor Geral Utilizado -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body p-4 d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="kpi-label">Valor Geral Utilizado</div>
+                    <div class="h4 fw-bold mt-2 mb-0 text-amber">
+                        R$ {{ valor_geral_utilizado|floatformat:2 }}
+                    </div>
+                </div>
+                <span class="kpi-icon kpi-icon-warning">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saldo Geral dos Empenhos -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body p-4 d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="kpi-label">Saldo Geral dos Empenhos</div>
+                    <div class="h4 fw-bold text-success mt-2 mb-0">
+                        R$ {{ saldo_geral_empenhos|floatformat:2 }}
+                    </div>
+                </div>
+                <span class="kpi-icon kpi-icon-success">
+                    <i class="bi bi-check2-circle"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Totais de Cadastros -->
+<div class="section-heading mb-2">Totais de Cadastros</div>
+
+<div class="row g-3">
+
+    <!-- Atas Cadastradas -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body p-3 px-4 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    <div class="text-muted small fw-medium">Atas Cadastradas</div>
+                    <div class="h4 fw-bold mt-1 mb-0 text-dark">{{ total_atas }}</div>
+                </div>
+                <a href="{% url 'arp:ata_list' %}"
+                   class="btn btn-sm btn-brand d-inline-flex align-items-center gap-1">
+                    <span>Ver</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empenhos -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body p-3 px-4 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    <div class="text-muted small fw-medium">Empenhos</div>
+                    <div class="h4 fw-bold mt-1 mb-0 text-dark">{{ total_empenhos }}</div>
+                </div>
+                <a href="{% url 'arp:empenho_list' %}"
+                   class="btn btn-sm btn-brand d-inline-flex align-items-center gap-1">
+                    <span>Ver</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Setores -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body p-3 px-4 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    <div class="text-muted small fw-medium">Setores</div>
+                    <div class="h4 fw-bold mt-1 mb-0 text-dark">{{ total_setores }}</div>
+                </div>
+                <a href="{% url 'arp:setor_list' %}"
+                   class="btn btn-sm btn-brand d-inline-flex align-items-center gap-1">
+                    <span>Ver</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Usuários -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body p-3 px-4 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    <div class="text-muted small fw-medium">Usuários</div>
+                    <div class="h4 fw-bold mt-1 mb-0 text-dark">{{ total_usuarios }}</div>
+                </div>
+                <a href="{% url 'arp:usuario_list' %}"
+                   class="btn btn-sm btn-brand d-inline-flex align-items-center gap-1">
+                    <span>Ver</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

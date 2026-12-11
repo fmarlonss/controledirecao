@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Utilização #{{ utilizacao.id }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Utilização #{{ utilizacao.id }} · NF {{ utilizacao.nota_fiscal }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'arp:utilizacao_update' utilizacao.pk %}" class="btn btn-primary btn-sm">Editar</a>
+    <a href="{% url 'arp:utilizacao_delete' utilizacao.pk %}" class="btn btn-outline-danger btn-sm">Excluir</a>
+    <a href="{% url 'arp:utilizacao_list' %}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-3"><div class="text-muted small">Empenho</div><div class="fw-semibold">{{ utilizacao.empenho.numero }}</div></div>
+      <div class="col-md-3"><div class="text-muted small">Ata</div><div class="fw-semibold">{{ utilizacao.empenho.ata.numero }}</div></div>
+      <div class="col-md-3"><div class="text-muted small">Data da Utilização</div><div class="fw-semibold">{{ utilizacao.data_utilizacao|date:"d/m/Y" }}</div></div>
+      <div class="col-md-3"><div class="text-muted small">Nota Fiscal</div><div class="fw-semibold">{{ utilizacao.nota_fiscal }} ({{ utilizacao.data_nota_fiscal|date:"d/m/Y" }})</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">Itens Utilizados</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Código</th>
+          <th>Item</th>
+          <th>Qtd. Utilizada</th>
+          <th>Valor Unitário</th>
+          <th>Valor Utilizado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in utilizacao.itens.all %}
+        <tr>
+          <td>{{ item.item_empenho.item_ata.codigo }}</td>
+          <td>{{ item.item_empenho.item_ata.produto }}</td>
+          <td>{{ item.quantidade_utilizada }}</td>
+          <td>R$ {{ item.valor_unitario|floatformat:2 }}</td>
+          <td class="fw-semibold">R$ {{ item.valor_utilizado|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Nenhum item nesta utilização.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

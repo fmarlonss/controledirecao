@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Setores · Controle de Atas e Empenhos{% endblock %}
+
+{% block content %}
+
+<!-- Cabeçalho da Página -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h4 fw-bold mb-1">Setores</h1>
+        <p class="text-muted small mb-0">
+            Gerenciamento dos setores cadastrados e suas respectivas atas vinculadas.
+        </p>
+    </div>
+
+    <a href="{% url 'arp:setor_create' %}"
+       class="btn btn-brand btn-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+        <i class="bi bi-plus-lg"></i>
+        <span>Novo Setor</span>
+    </a>
+
+</div>
+
+
+<!-- Tabela de Setores -->
+<div class="card overflow-hidden">
+
+    <!-- Cabeçalho da Tabela -->
+    <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+
+        <span class="fw-semibold small d-inline-flex align-items-center gap-2 text-brand">
+            <i class="bi bi-diagram-3-fill"></i>
+            <span>Relação de Setores</span>
+        </span>
+
+        {% if is_paginated %}
+            <span class="badge rounded-pill badge-brand">
+                {{ page_obj.paginator.count }} registro(s)
+            </span>
+        {% endif %}
+
+    </div>
+
+
+    <!-- Conteúdo da Tabela -->
+    <div class="table-responsive">
+
+        <table class="table table-hover table-custom align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Setor</th>
+                    <th>Atas Vinculadas</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for setor in setores %}
+
+                    <tr>
+
+                        <td class="setor-nome">
+                            <i class="bi bi-building me-2 text-muted"></i>
+                            {{ setor.nome }}
+                        </td>
+
+                        <td>
+                            <span class="badge-atas">
+                                <i class="bi bi-journal-text me-1"></i>
+                                {{ setor.total_atas }}
+                            </span>
+                        </td>
+
+                        <!-- Ações -->
+                        <td class="text-end text-nowrap">
+
+                            <div class="btn-group btn-group-sm"
+                                 role="group"
+                                 aria-label="Ações do setor {{ setor.nome }}">
+
+                                <a href="{% url 'arp:setor_update' setor.pk %}"
+                                   class="btn btn-brand"
+                                   title="Editar setor">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span class="d-none d-xl-inline ms-1">Editar</span>
+                                </a>
+
+                                <a href="{% url 'arp:setor_delete' setor.pk %}"
+                                   class="btn btn-outline-brand"
+                                   title="Excluir setor">
+                                    <i class="bi bi-trash"></i>
+                                    <span class="d-none d-xl-inline ms-1">Excluir</span>
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>
+                            Nenhum setor cadastrado.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Paginação -->
+    {% if is_paginated %}
+
+        <div class="card-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
+
+            <span class="small text-muted">
+                Página
+                <strong class="text-dark">{{ page_obj.number }}</strong>
+                de
+                <strong class="text-dark">{{ page_obj.paginator.num_pages }}</strong>
+                ({{ page_obj.paginator.count }} registro(s) · 8 por página)
+            </span>
+
+            <nav aria-label="Paginação dos setores">
+
+                <ul class="pagination pagination-sm mb-0">
+
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+                                Anterior
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Anterior</span>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ num }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+                                Próxima
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Próxima</span>
+                        </li>
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes do Empenho {{ empenho.numero }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Empenho {{ empenho.numero }}</h1>
+    <p class="text-muted mb-0">Ata: {{ empenho.ata.numero }} · Fornecedor: {{ empenho.ata.fornecedor }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'arp:empenho_update' empenho.pk %}" class="btn btn-primary btn-sm">Editar</a>
+    <a href="{% url 'arp:empenho_list' %}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Valor Empenhado</div>
+        <div class="h5 fw-bold mb-0">R$ {{ empenho.valor_empenhado|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Utilizado</div>
+        <div class="h5 fw-bold text-warning mb-0">R$ {{ empenho.valor_utilizado|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Saldo de Empenho</div>
+        <div class="h5 fw-bold text-success mb-0">R$ {{ empenho.saldo|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Dados do Empenho</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4"><strong>Número:</strong> {{ empenho.numero }}</div>
+      <div class="col-md-4"><strong>Ata:</strong> {{ empenho.ata.numero }}</div>
+      <div class="col-md-4"><strong>Data de Emissão:</strong> {{ empenho.data_emissao|date:"d/m/Y" }}</div>
+      <div class="col-md-4"><strong>Processo:</strong> {{ empenho.processo|default:"—" }}</div>
+      <div class="col-md-8"><strong>Objeto da Ata:</strong> {{ empenho.ata.objeto }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">Produtos do Empenho — Empenhado, Utilizado e Saldo</div>
+  <div class="table-responsive">
+    <table class="table table-hover table-striped align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Código</th>
+          <th>Produto</th>
+          <th>Empenhado (Qtd.)</th>
+          <th>Utilizado (Qtd.)</th>
+          <th>Saldo do Produto (Qtd.)</th>
+          <th>Valor Unit.</th>
+          <th>Valor Empenhado</th>
+          <th>Saldo do Produto (R$)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in empenho.itens.all %}
+        <tr>
+          <td class="fw-semibold">{{ item.item_ata.codigo }}</td>
+          <td>{{ item.item_ata.produto }}</td>
+          <td>{{ item.quantidade_empenhada }}</td>
+          <td class="text-warning fw-semibold">{{ item.quantidade_utilizada }}</td>
+          <td class="text-success fw-semibold">{{ item.saldo_quantidade }}</td>
+          <td>R$ {{ item.valor_unitario|floatformat:2 }}</td>
+          <td>R$ {{ item.valor_empenhado|floatformat:2 }}</td>
+          <td class="fw-semibold">R$ {{ item.saldo_valor|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">Nenhum item vinculado a este empenho.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

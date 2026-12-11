@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Usuários{% endblock %}
+
+{% block content %}
+
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 page-title mb-0">
+      <i class="bi bi-people me-2"></i>Usuários
+    </h1>
+    <p class="page-subtitle mb-0">
+      Gerencie os usuários e suas permissões de acesso ao sistema.
+    </p>
+  </div>
+
+  <a href="{% url 'arp:usuario_create' %}" class="btn btn-brand">
+    <i class="bi bi-person-plus me-1"></i>
+    Adicionar Usuário
+  </a>
+</div>
+
+<div class="card content-card">
+
+  <div class="card-header-custom d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="h6 fw-bold mb-1">
+        <i class="bi bi-list-ul me-2 text-secondary"></i>
+        Relação de Usuários
+      </h2>
+      <span class="small text-muted">
+        Usuários cadastrados no sistema e respectivas situações.
+      </span>
+    </div>
+
+    {% if is_paginated %}
+      <span class="badge rounded-pill badge-brand px-3 py-2">
+        {{ page_obj.paginator.count }} registro(s)
+      </span>
+    {% endif %}
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle table-custom">
+      <thead>
+        <tr>
+          <th>Usuário</th>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Equipe (Staff)</th>
+          <th>Ativo</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td>
+            <span class="username">
+              <i class="bi bi-person-circle me-1 text-secondary"></i>
+              {{ u.username }}
+            </span>
+          </td>
+
+          <td>{{ u.get_full_name|default:"—" }}</td>
+
+          <td>
+            {% if u.email %}
+              <span>
+                <i class="bi bi-envelope me-1 text-secondary"></i>
+                {{ u.email }}
+              </span>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if u.is_staff %}
+              <span class="status-badge status-staff">
+                <i class="bi bi-shield-check"></i>
+                Sim
+              </span>
+            {% else %}
+              <span class="status-badge status-normal">
+                <i class="bi bi-shield"></i>
+                Não
+              </span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if u.is_active %}
+              <span class="status-badge status-active">
+                <i class="bi bi-check-circle"></i>
+                Ativo
+              </span>
+            {% else %}
+              <span class="status-badge status-inactive">
+                <i class="bi bi-x-circle"></i>
+                Inativo
+              </span>
+            {% endif %}
+          </td>
+
+          <td class="text-end text-nowrap">
+            <a href="{% url 'arp:usuario_update' u.pk %}"
+               class="btn btn-sm btn-brand"
+               title="Editar usuário">
+              <i class="bi bi-pencil-square me-1"></i>
+              Editar
+            </a>
+
+            <a href="{% url 'arp:usuario_delete' u.pk %}"
+               class="btn btn-sm btn-outline-brand"
+               title="Excluir usuário">
+              <i class="bi bi-trash me-1"></i>
+              Excluir
+            </a>
+          </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center empty-state">
+            <i class="bi bi-people"></i>
+            <strong class="d-block text-secondary mb-1">
+              Nenhum usuário cadastrado
+            </strong>
+            <span class="small">
+              Ainda não existem usuários registrados no sistema.
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+
+    <span class="small text-muted">
+      Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+      ({{ page_obj.paginator.count }} registro(s) · 8 por página)
+    </span>
+
+    <nav aria-label="Paginação dos usuários">
+      <ul class="pagination pagination-sm mb-0">
+
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link"
+             href="?page={{ page_obj.previous_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+            Anterior
+          </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Anterior</span>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+          <li class="page-item active">
+            <span class="page-link">{{ num }}</span>
+          </li>
+          {% else %}
+          <li class="page-item">
+            <a class="page-link"
+               href="?page={{ num }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+              {{ num }}
+            </a>
+          </li>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link"
+             href="?page={{ page_obj.next_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+            Próxima
+          </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Próxima</span>
+        </li>
+        {% endif %}
+
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

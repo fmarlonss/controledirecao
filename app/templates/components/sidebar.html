@@ -1,0 +1,121 @@
+
+<aside class="sidebar" id="sidebar">
+
+    <!-- IDENTIDADE DO SISTEMA -->
+    <div class="sidebar-brand">
+
+        <div class="brand-icon">
+            <i class="bi bi-bank"></i>
+        </div>
+
+        <div class="brand-text">
+            <div class="brand-name">GESTÃO DE ARP</div>
+            <div class="brand-description">
+                Sistema de Controle Administrativo
+            </div>
+        </div>
+
+    </div>
+
+    <!-- NAVEGAÇÃO -->
+    <div class="sidebar-content">
+
+        <!-- PRINCIPAL -->
+        <div class="menu-section">Principal</div>
+
+        <ul class="nav flex-column">
+
+            <li class="nav-item">
+                <a href="{% url 'arp:painel' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'painel' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span class="nav-text">Painel Geral</span>
+                </a>
+            </li>
+
+        </ul>
+
+        <!-- GESTÃO -->
+        <div class="menu-section">Gestão de Atas e Empenhos</div>
+
+        <ul class="nav flex-column">
+
+            <li class="nav-item">
+                <a href="{% url 'arp:ata_list' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'ata_list' %}active{% endif %}">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span class="nav-text">Atas de Registro de Preços</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="{% url 'arp:empenho_list' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'empenho_list' %}active{% endif %}">
+                    <i class="bi bi-receipt"></i>
+                    <span class="nav-text">Empenhos</span>
+                </a>
+            </li>
+
+        </ul>
+
+        <!-- UTILIZAÇÕES -->
+        <div class="menu-section">Controle Operacional</div>
+
+        <ul class="nav flex-column">
+
+            <li class="nav-item">
+                <a href="{% url 'arp:utilizacao_list' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'utilizacao_list' %}active{% endif %}">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span class="nav-text">Utilizações</span>
+                </a>
+            </li>
+
+        </ul>
+
+        <!-- CADASTROS -->
+        <div class="menu-section">Cadastros</div>
+
+        <ul class="nav flex-column">
+
+            <li class="nav-item">
+                <a href="{% url 'arp:setor_list' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'setor_list' %}active{% endif %}">
+                    <i class="bi bi-building"></i>
+                    <span class="nav-text">Setores</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="{% url 'arp:usuario_list' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'usuario_list' %}active{% endif %}">
+                    <i class="bi bi-people"></i>
+                    <span class="nav-text">Usuários</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </div>
+
+    <!-- SAIR E STATUS -->
+    <div class="sidebar-bottom">
+
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+
+            <button type="submit" class="logout-button">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="nav-text">Sair</span>
+            </button>
+        </form>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            <span>Sistema disponível</span>
+        </div>
+
+    </div>
+
+</aside>
+

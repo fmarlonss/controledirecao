@@ -1,0 +1,33 @@
+{% if messages %}
+<div class="mb-3" role="region" aria-label="Notificações do sistema">
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+      {% with alert_type='danger' icon='bi-exclamation-triangle-fill' %}
+      <div class="alert alert-{{ alert_type }} alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+        <i class="bi {{ icon }} fs-5 flex-shrink-0"></i>
+        <div class="flex-grow-1">{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+      {% endwith %}
+    {% elif message.tags == 'warning' %}
+      <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+        <i class="bi bi-exclamation-circle-fill fs-5 flex-shrink-0"></i>
+        <div class="flex-grow-1">{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+    {% elif message.tags == 'info' %}
+      <div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+        <i class="bi bi-info-circle-fill fs-5 flex-shrink-0"></i>
+        <div class="flex-grow-1">{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+    {% else %}
+      <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+        <i class="bi bi-check-circle-fill fs-5 flex-shrink-0"></i>
+        <div class="flex-grow-1">{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
