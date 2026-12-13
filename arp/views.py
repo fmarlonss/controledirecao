@@ -10,6 +10,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect
+import csv
+from decimal import Decimal
+from django.http import HttpResponse
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -37,6 +40,7 @@ from .forms import (
     validar_itens_ata,
     validar_itens_empenho,
     validar_itens_utilizacao,
+    UtilizacaoFiltroForm
 )
 from .models import (
     ZERO,
@@ -88,10 +92,13 @@ class PainelGeralView(LoginRequiredMixin,TemplateView):
         data_hoje = hoje()
 
         if filtro_form.is_valid():
+            setor = filtro_form.cleaned_data.get("setor")
             vigencia = filtro_form.cleaned_data.get("vigencia")
             inicio_de = filtro_form.cleaned_data.get("inicio_de")
             inicio_ate = filtro_form.cleaned_data.get("inicio_ate")
 
+            if setor:
+                atas_qs = atas_qs.filter(setor=setor)
             if vigencia == "vigente":
                 atas_qs = atas_qs.filter(validade__gte=data_hoje)
             elif vigencia == "vencida":
@@ -105,11 +112,18 @@ class PainelGeralView(LoginRequiredMixin,TemplateView):
         atas = list(atas_qs)
         ata_ids = [a.pk for a in atas]
 
-        if self.request.GET and filtro_form.is_valid() and (
-            filtro_form.cleaned_data.get("vigencia")
-            or filtro_form.cleaned_data.get("inicio_de")
-            or filtro_form.cleaned_data.get("inicio_ate")
-        ):
+        ha_filtro_ativo = bool(
+            self.request.GET
+            and filtro_form.is_valid()
+            and (
+                filtro_form.cleaned_data.get("setor")
+                or filtro_form.cleaned_data.get("vigencia")
+                or filtro_form.cleaned_data.get("inicio_de")
+                or filtro_form.cleaned_data.get("inicio_ate")
+            )
+        )
+
+        if ha_filtro_ativo:
             empenhos = list(Empenho.objects.com_totais().filter(ata_id__in=ata_ids).select_related("ata"))
         else:
             empenhos = list(Empenho.objects.com_totais().select_related("ata"))
@@ -217,6 +231,7 @@ class AtaListView(LoginRequiredMixin,ListView):
         form = AtaFiltroForm(self.request.GET)
         data_hoje = hoje()
         if form.is_valid():
+            setor = form.cleaned_data.get("setor")
             numero = form.cleaned_data.get("numero")
             fornecedor = form.cleaned_data.get("fornecedor")
             objeto = form.cleaned_data.get("objeto")
@@ -224,6 +239,8 @@ class AtaListView(LoginRequiredMixin,ListView):
             elaboracao_de = form.cleaned_data.get("elaboracao_de")
             elaboracao_ate = form.cleaned_data.get("elaboracao_ate")
 
+            if setor:
+                qs = qs.filter(setor=setor)
             if numero:
                 qs = qs.filter(numero__icontains=numero.strip())
             if fornecedor:
@@ -424,9 +441,12 @@ class EmpenhoListView(LoginRequiredMixin,ListView):
         qs = super().get_queryset().com_totais().select_related("ata", "ata__setor")
         form = EmpenhoFiltroForm(self.request.GET)
         if form.is_valid():
+            setor = form.cleaned_data.get("setor")
             numero_empenho = form.cleaned_data.get("numero_empenho")
             fornecedor = form.cleaned_data.get("fornecedor")
             objeto = form.cleaned_data.get("objeto")
+            if setor:
+                qs = qs.filter(ata__setor=setor)
             if numero_empenho:
                 qs = qs.filter(numero__icontains=numero_empenho.strip())
             if fornecedor:
@@ -777,3 +797,283 @@ def itens_empenho_json(request, empenho_id):
             "label": f"{item.item_ata.codigo} · {item.item_ata.produto} ({item.item_ata.unidade}) — Saldo Empenho: {saldo}",
         })
     return JsonResponse({"itens": dados})
+
+
+class RelatorioCsvView(TemplateView):
+    template_name = "arp/relatorio_csv.html"
+
+    TIPOS_RELATORIO = {
+        "atas": "Atas de Registro de Preço",
+        "itens_ata": "Itens das Atas",
+        "empenhos": "Empenhos",
+        "itens_empenho": "Itens dos Empenhos",
+        "utilizacoes": "Utilizações",
+        "itens_utilizacao": "Itens das Utilizações",
+    }
+
+    @staticmethod
+    def _fmt_moeda(valor):
+        if valor is None:
+            valor = ZERO
+        return f"{Decimal(valor):.2f}".replace(".", ",")
+
+    @staticmethod
+    def _upper(valor):
+        return str(valor).strip().upper() if valor is not None else ""
+
+    def get(self, request, *args, **kwargs):
+        tipo = request.GET.get("tipo")
+        if tipo in self.TIPOS_RELATORIO:
+            return self._gerar_csv(request, tipo)
+        return super().get(request, *args, **kwargs)
+
+    def _gerar_csv(self, request, tipo):
+        data_hoje = hoje()
+        response = HttpResponse(content_type="text/csv; charset=utf-8-sig")
+        response["Content-Disposition"] = f'attachment; filename="relatorio_{tipo}_{data_hoje:%Y%m%d}.csv"'
+
+        writer = csv.writer(response, delimiter=";", lineterminator="\n")
+
+        if tipo == "atas":
+            writer.writerow([
+                "NÚMERO DA ATA",
+                "PROCESSO",
+                "SETOR",
+                "FORNECEDOR",
+                "OBJETO",
+                "COTA",
+                "INÍCIO VIGÊNCIA",
+                "VALIDADE",
+                "SITUAÇÃO",
+                "MESES P/ VENCER",
+                "VALOR TOTAL (R$)",
+                "VALOR EMPENHADO (R$)",
+                "SALDO A EMPENHAR (R$)",
+                "VALOR UTILIZADO (R$)",
+                "SALDO A UTILIZAR (R$)",
+            ])
+            qs = Ata.objects.com_totais().select_related("setor").order_by("numero")
+            for a in qs:
+                writer.writerow([
+                    self._upper(a.numero),
+                    self._upper(a.processo),
+                    self._upper(a.setor.nome),
+                    self._upper(a.fornecedor),
+                    self._upper(a.objeto),
+                    self._upper(a.cota),
+                    a.inicio_vigencia.strftime("%d/%m/%Y") if a.inicio_vigencia else "",
+                    a.validade.strftime("%d/%m/%Y") if a.validade else "",
+                    self._upper(a.status),
+                    a.meses_para_vencer,
+                    self._fmt_moeda(a.valor_total),
+                    self._fmt_moeda(a.valor_empenhado),
+                    self._fmt_moeda(a.saldo_a_empenhar),
+                    self._fmt_moeda(a.valor_utilizado),
+                    self._fmt_moeda(a.saldo_a_utilizar),
+                ])
+
+        elif tipo == "itens_ata":
+            writer.writerow([
+                "NÚMERO DA ATA",
+                "FORNECEDOR",
+                "OBJETO",
+                "CÓDIGO",
+                "PRODUTO",
+                "MARCA",
+                "UNIDADE",
+                "QUANTIDADE ATA",
+                "QUANTIDADE EMPENHADA",
+                "SALDO QUANTIDADE",
+                "VALOR UNITÁRIO (R$)",
+                "VALOR TOTAL ITEM (R$)",
+            ])
+            qs = ItemAta.objects.select_related("ata", "ata__setor").order_by("ata__numero", "id")
+            for item in qs:
+                writer.writerow([
+                    self._upper(item.ata.numero),
+                    self._upper(item.ata.fornecedor),
+                    self._upper(item.ata.objeto),
+                    self._upper(item.codigo),
+                    self._upper(item.produto),
+                    self._upper(item.marca),
+                    self._upper(item.unidade),
+                    item.quantidade,
+                    item.quantidade_empenhada,
+                    item.saldo_quantidade,
+                    self._fmt_moeda(item.valor_unitario),
+                    self._fmt_moeda(item.valor_decreto),
+                ])
+
+        elif tipo == "empenhos":
+            writer.writerow([
+                "NÚMERO DO EMPENHO",
+                "NÚMERO DA ATA",
+                "FORNECEDOR",
+                "OBJETO",
+                "PROCESSO",
+                "DATA EMISSÃO",
+                "VALOR EMPENHADO (R$)",
+                "VALOR UTILIZADO (R$)",
+                "SALDO DO EMPENHO (R$)",
+            ])
+            qs = Empenho.objects.com_totais().select_related("ata", "ata__setor").order_by("-data_emissao", "numero")
+            for e in qs:
+                writer.writerow([
+                    self._upper(e.numero),
+                    self._upper(e.ata.numero),
+                    self._upper(e.ata.fornecedor),
+                    self._upper(e.ata.objeto),
+                    self._upper(e.processo),
+                    e.data_emissao.strftime("%d/%m/%Y") if e.data_emissao else "",
+                    self._fmt_moeda(e.valor_empenhado),
+                    self._fmt_moeda(e.valor_utilizado),
+                    self._fmt_moeda(e.saldo),
+                ])
+
+        elif tipo == "itens_empenho":
+            writer.writerow([
+                "NÚMERO DO EMPENHO",
+                "NÚMERO DA ATA",
+                "FORNECEDOR",
+                "CÓDIGO",
+                "PRODUTO",
+                "UNIDADE",
+                "QUANTIDADE EMPENHADA",
+                "QUANTIDADE UTILIZADA",
+                "SALDO QUANTIDADE",
+                "VALOR UNITÁRIO (R$)",
+                "VALOR EMPENHADO (R$)",
+                "SALDO VALOR (R$)",
+            ])
+            qs = (
+                ItemEmpenho.objects.select_related("empenho", "empenho__ata", "item_ata")
+                .order_by("empenho__numero", "id")
+            )
+            for item in qs:
+                writer.writerow([
+                    self._upper(item.empenho.numero),
+                    self._upper(item.empenho.ata.numero),
+                    self._upper(item.empenho.ata.fornecedor),
+                    self._upper(item.item_ata.codigo),
+                    self._upper(item.item_ata.produto),
+                    self._upper(item.item_ata.unidade),
+                    item.quantidade_empenhada,
+                    item.quantidade_utilizada,
+                    item.saldo_quantidade,
+                    self._fmt_moeda(item.valor_unitario),
+                    self._fmt_moeda(item.valor_empenhado),
+                    self._fmt_moeda(item.saldo_valor),
+                ])
+
+        elif tipo == "utilizacoes":
+            writer.writerow([
+                "ID UTILIZAÇÃO",
+                "NÚMERO DO EMPENHO",
+                "NÚMERO DA ATA",
+                "FORNECEDOR",
+                "DATA UTILIZAÇÃO",
+                "NOTA FISCAL",
+                "DATA NOTA FISCAL",
+                "VALOR UTILIZADO (R$)",
+            ])
+            qs = (
+                Utilizacao.objects.select_related("empenho", "empenho__ata", "empenho__ata__setor")
+                .annotate(total_utilizado=Coalesce(Sum("itens__valor_utilizado"), ZERO))
+                .order_by("-data_utilizacao", "-id")
+            )
+            for u in qs:
+                writer.writerow([
+                    u.id,
+                    self._upper(u.empenho.numero),
+                    self._upper(u.empenho.ata.numero),
+                    self._upper(u.empenho.ata.fornecedor),
+                    u.data_utilizacao.strftime("%d/%m/%Y") if u.data_utilizacao else "",
+                    self._upper(u.nota_fiscal),
+                    u.data_nota_fiscal.strftime("%d/%m/%Y") if u.data_nota_fiscal else "",
+                    self._fmt_moeda(u.total_utilizado),
+                ])
+
+        elif tipo == "itens_utilizacao":
+            writer.writerow([
+                "ID UTILIZAÇÃO",
+                "NOTA FISCAL",
+                "NÚMERO DO EMPENHO",
+                "NÚMERO DA ATA",
+                "CÓDIGO",
+                "PRODUTO",
+                "UNIDADE",
+                "QUANTIDADE UTILIZADA",
+                "VALOR UNITÁRIO (R$)",
+                "VALOR UTILIZADO (R$)",
+            ])
+            qs = (
+                ItemUtilizacao.objects.select_related(
+                    "utilizacao", "utilizacao__empenho", "utilizacao__empenho__ata",
+                    "item_empenho", "item_empenho__item_ata"
+                )
+                .order_by("-utilizacao__data_utilizacao", "id")
+            )
+            for item in qs:
+                writer.writerow([
+                    item.utilizacao.id,
+                    self._upper(item.utilizacao.nota_fiscal),
+                    self._upper(item.utilizacao.empenho.numero),
+                    self._upper(item.utilizacao.empenho.ata.numero),
+                    self._upper(item.item_empenho.item_ata.codigo),
+                    self._upper(item.item_empenho.item_ata.produto),
+                    self._upper(item.item_empenho.item_ata.unidade),
+                    item.quantidade_utilizada,
+                    self._fmt_moeda(item.valor_unitario),
+                    self._fmt_moeda(item.valor_utilizado),
+                ])
+
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["contagens"] = {
+            "atas": Ata.objects.count(),
+            "itens_ata": ItemAta.objects.count(),
+            "empenhos": Empenho.objects.count(),
+            "itens_empenho": ItemEmpenho.objects.count(),
+            "utilizacoes": Utilizacao.objects.count(),
+            "itens_utilizacao": ItemUtilizacao.objects.count(),
+        }
+        return context
+
+class UtilizacaoListView(ListView):
+    model = Utilizacao
+    template_name = "arp/utilizacao_list.html"
+    context_object_name = "utilizacoes"
+    paginate_by = PAGINACAO_PADRAO
+
+    def get_queryset(self):
+        qs = (
+            super()
+            .get_queryset()
+            .select_related("empenho", "empenho__ata", "empenho__ata__setor")
+            .annotate(total_utilizado=Coalesce(Sum("itens__valor_utilizado"), ZERO))
+        )
+        form = UtilizacaoFiltroForm(self.request.GET)
+        if form.is_valid():
+            setor = form.cleaned_data.get("setor")
+            numero_empenho = form.cleaned_data.get("numero_empenho")
+            objeto = form.cleaned_data.get("objeto")
+            nota_fiscal = form.cleaned_data.get("nota_fiscal")
+
+            if setor:
+                qs = qs.filter(empenho__ata__setor=setor)
+            if numero_empenho:
+                qs = qs.filter(empenho__numero__icontains=numero_empenho.strip())
+            if objeto:
+                qs = qs.filter(empenho__ata__objeto__icontains=objeto.strip())
+            if nota_fiscal:
+                qs = qs.filter(nota_fiscal__icontains=nota_fiscal.strip())
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        utilizacoes = list(self.object_list)
+        context["filtro_form"] = UtilizacaoFiltroForm(self.request.GET)
+        context["valor_geral_utilizado"] = sum((u.total_utilizado for u in utilizacoes), ZERO)
+        return context

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios CSV - Controle de Atas e Empenhos{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Relatórios em CSV</h1>
+    <p class="text-muted mb-0">
+      Exporte planilhas compatíveis com Excel (UTF-8, separador ponto e vírgula) de todas as planilhas, exceto Usuários e Setores.
+    </p>
+  </div>
+  <a href="{% url 'arp:painel' %}" class="btn btn-outline-secondary btn-sm">Voltar ao Painel</a>
+</div>
+
+<div class="alert alert-info border-0 shadow-sm small mb-4">
+  <strong>Padrão de exportação:</strong> Arquivos gerados com codificação UTF-8 (BOM), delimitador <code>;</code>, textos em caixa alta e valores monetários formatados para planilha. <strong>Usuários</strong> e <strong>Setores</strong> não entram nesta aba de relatórios.
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h6 fw-bold mb-0">Atas de Registro de Preço</h2>
+            <span class="badge text-bg-secondary">{{ contagens.atas }} reg.</span>
+          </div>
+          <p class="text-muted small mb-3">
+            Número, processo, setor, fornecedor, objeto, vigência, validade, status, valores totais, empenhados, utilizados e saldos.
+          </p>
+        </div>
+        <a href="{% url 'arp:relatorio_csv' %}?tipo=atas" class="btn btn-primary btn-sm w-100">
+          Baixar CSV de Atas
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h6 fw-bold mb-0">Itens das Atas</h2>
+            <span class="badge text-bg-secondary">{{ contagens.itens_ata }} reg.</span>
+          </div>
+          <p class="text-muted small mb-3">
+            Ata, fornecedor, objeto, código, produto, marca, unidade, quantidades (ata, empenhada e saldo), unitário e total.
+          </p>
+        </div>
+        <a href="{% url 'arp:relatorio_csv' %}?tipo=itens_ata" class="btn btn-primary btn-sm w-100">
+          Baixar CSV de Itens da Ata
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h6 fw-bold mb-0">Empenhos</h2>
+            <span class="badge text-bg-secondary">{{ contagens.empenhos }} reg.</span>
+          </div>
+          <p class="text-muted small mb-3">
+            Número do empenho, ata, fornecedor, objeto, processo, emissão, valor empenhado, utilizado e saldo do empenho.
+          </p>
+        </div>
+        <a href="{% url 'arp:relatorio_csv' %}?tipo=empenhos" class="btn btn-primary btn-sm w-100">
+          Baixar CSV de Empenhos
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h6 fw-bold mb-0">Itens dos Empenhos</h2>
+            <span class="badge text-bg-secondary">{{ contagens.itens_empenho }} reg.</span>
+          </div>
+          <p class="text-muted small mb-3">
+            Empenho, ata, fornecedor, código, produto, unidade, quantidades empenhada/utilizada/saldo e valores por item.
+          </p>
+        </div>
+        <a href="{% url 'arp:relatorio_csv' %}?tipo=itens_empenho" class="btn btn-primary btn-sm w-100">
+          Baixar CSV de Itens do Empenho
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h6 fw-bold mb-0">Utilizações</h2>
+            <span class="badge text-bg-secondary">{{ contagens.utilizacoes }} reg.</span>
+          </div>
+          <p class="text-muted small mb-3">
+            ID, empenho, ata, fornecedor, data de utilização, nota fiscal, data da NF e valor total utilizado.
+          </p>
+        </div>
+        <a href="{% url 'arp:relatorio_csv' %}?tipo=utilizacoes" class="btn btn-primary btn-sm w-100">
+          Baixar CSV de Utilizações
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h6 fw-bold mb-0">Itens das Utilizações</h2>
+            <span class="badge text-bg-secondary">{{ contagens.itens_utilizacao }} reg.</span>
+          </div>
+          <p class="text-muted small mb-3">
+            Utilização, nota fiscal, empenho, ata, código, produto, unidade, quantidade utilizada, unitário e valor utilizado.
+          </p>
+        </div>
+        <a href="{% url 'arp:relatorio_csv' %}?tipo=itens_utilizacao" class="btn btn-primary btn-sm w-100">
+          Baixar CSV de Itens da Utilização
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

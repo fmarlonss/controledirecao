@@ -221,6 +221,12 @@ VIGENCIA_CHOICES = [
 
 
 class PainelFiltroForm(forms.Form):
+    setor = forms.ModelChoiceField(
+        label="Setor",
+        queryset=Setor.objects.order_by("nome"),
+        required=False,
+        empty_label="Todos os setores",
+    )
     vigencia = forms.ChoiceField(label="Vigência das atas", choices=VIGENCIA_CHOICES, required=False)
     inicio_de = forms.DateField(
         label="Início da ata (de)",
@@ -235,6 +241,12 @@ class PainelFiltroForm(forms.Form):
 
 
 class AtaFiltroForm(forms.Form):
+    setor = forms.ModelChoiceField(
+        label="Setor",
+        queryset=Setor.objects.order_by("nome"),
+        required=False,
+        empty_label="Todos os setores",
+    )
     numero = forms.CharField(label="Número da ata", required=False)
     fornecedor = forms.CharField(label="Fornecedor", required=False)
     objeto = forms.CharField(label="Objeto", required=False)
@@ -258,10 +270,15 @@ class ItemAtaFiltroForm(forms.Form):
 
 
 class EmpenhoFiltroForm(forms.Form):
+    setor = forms.ModelChoiceField(
+        label="Setor",
+        queryset=Setor.objects.order_by("nome"),
+        required=False,
+        empty_label="Todos os setores",
+    )
     numero_empenho = forms.CharField(label="Número do empenho", required=False)
     fornecedor = forms.CharField(label="Fornecedor", required=False)
     objeto = forms.CharField(label="Objeto", required=False)
-
 
 def validar_itens_ata(formset):
     if formset.is_bound and any(formset.errors):
@@ -359,3 +376,14 @@ def validar_itens_utilizacao(formset, empenho_id):
             raise ValidationError(
                 f"Material {codigo}: quantidade ({qtd}) maior que o saldo do empenho ({saldo})."
             )
+
+class UtilizacaoFiltroForm(forms.Form):
+    setor = forms.ModelChoiceField(
+        label="Setor",
+        queryset=Setor.objects.order_by("nome"),
+        required=False,
+        empty_label="Todos os setores",
+    )
+    numero_empenho = forms.CharField(label="Número do empenho", required=False)
+    objeto = forms.CharField(label="Objeto", required=False)
+    nota_fiscal = forms.CharField(label="Nota fiscal", required=False)

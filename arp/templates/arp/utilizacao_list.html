@@ -1,160 +1,129 @@
 {% extends "base.html" %}
 
-{% block title %}Utilizações · Controle de Atas e Empenhos{% endblock %}
+{% block title %}Utilizações{% endblock %}
 
 {% block content %}
-
-<!-- Cabeçalho da Página -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-
-    <div>
-        <h1 class="h4 fw-bold mb-1">Utilizações</h1>
-        <p class="text-muted small mb-0">
-            Controle das utilizações dos empenhos, notas fiscais e valores executados.
-        </p>
-    </div>
-
-    <a href="{% url 'arp:utilizacao_create' %}"
-       class="btn btn-brand btn-sm d-inline-flex align-items-center gap-2 px-3 py-2">
-        <i class="bi bi-plus-lg"></i>
-        <span>Nova Utilização</span>
-    </a>
-
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Utilizações</h1>
+    <p class="text-muted mb-0">Registro de notas fiscais e materiais utilizados por empenho.</p>
+  </div>
+  <a href="{% url 'arp:utilizacao_create' %}" class="btn btn-primary">Nova Utilização</a>
 </div>
 
-
-<!-- Tabela de Utilizações -->
-<div class="card overflow-hidden">
-
-    <!-- Cabeçalho da Tabela -->
-    <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-
-        <span class="fw-semibold small d-inline-flex align-items-center gap-2 text-brand">
-            <i class="bi bi-table"></i>
-            <span>Relação de Utilizações</span>
-        </span>
-
-        <span class="badge rounded-pill badge-brand">
-            {{ utilizacoes|length }} registro(s)
-        </span>
-
-    </div>
-
-
-    <!-- Conteúdo da Tabela -->
-    <div class="table-responsive">
-
-        <table class="table table-hover table-custom align-middle mb-0">
-
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Número do Empenho</th>
-                    <th>Ata de Registro de Preço</th>
-                    <th>Fornecedor</th>
-                    <th>Data da Utilização</th>
-                    <th>Nota Fiscal</th>
-                    <th>Data da NF</th>
-                    <th class="text-end">Valor Utilizado</th>
-                    <th class="text-end">Ações</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for u in utilizacoes %}
-
-                    <tr>
-
-                        <td class="text-muted">{{ u.id }}</td>
-
-                        <td class="fw-bold text-nowrap text-brand">
-                            {{ u.empenho.numero }}
-                        </td>
-
-                        <td class="text-nowrap">{{ u.empenho.ata.numero }}</td>
-
-                        <td>{{ u.empenho.ata.fornecedor }}</td>
-
-                        <td class="text-nowrap">{{ u.data_utilizacao|date:"d/m/Y" }}</td>
-
-                        <td class="text-nowrap">{{ u.nota_fiscal }}</td>
-
-                        <td class="text-nowrap">{{ u.data_nota_fiscal|date:"d/m/Y" }}</td>
-
-                        <td class="text-end valor-utilizado">
-                            R$ {{ u.total_utilizado|floatformat:2 }}
-                        </td>
-
-                        <!-- Ações -->
-                        <td class="text-end text-nowrap">
-
-                            <div class="btn-group btn-group-sm"
-                                 role="group"
-                                 aria-label="Ações da utilização {{ u.id }}">
-
-                                <a href="{% url 'arp:utilizacao_detail' u.pk %}"
-                                   class="btn btn-outline-brand"
-                                   title="Ver detalhes">
-                                    <i class="bi bi-eye"></i>
-                                    <span class="d-none d-xl-inline ms-1">Detalhes</span>
-                                </a>
-
-                                <a href="{% url 'arp:utilizacao_update' u.pk %}"
-                                   class="btn btn-brand"
-                                   title="Editar utilização">
-                                    <i class="bi bi-pencil-square"></i>
-                                    <span class="d-none d-xl-inline ms-1">Editar</span>
-                                </a>
-
-                                <a href="{% url 'arp:utilizacao_delete' u.pk %}"
-                                   class="btn btn-outline-brand"
-                                   title="Excluir utilização">
-                                    <i class="bi bi-trash"></i>
-                                    <span class="d-none d-xl-inline ms-1">Excluir</span>
-                                </a>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-                {% empty %}
-
-                    <tr>
-                        <td colspan="9" class="text-center text-muted py-5">
-                            <i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>
-                            Nenhuma utilização encontrada.
-                        </td>
-                    </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-
-    <!-- Rodapé -->
-    <div class="card-footer bg-white border-top py-3 px-4">
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
-            <span class="small text-muted">
-                Total de registros: <strong class="text-dark">{{ utilizacoes|length }}</strong>
-            </span>
-
-            <span class="small text-muted">
-                Controle de Utilizações · Sistema de Gestão de ARPs
-            </span>
-
-        </div>
-
-    </div>
-
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label for="{{ filtro_form.setor.id_for_label }}" class="form-label">{{ filtro_form.setor.label }}</label>
+        <select name="{{ filtro_form.setor.html_name }}" id="{{ filtro_form.setor.id_for_label }}" class="form-select">
+          {% for val, label in filtro_form.setor.field.choices %}
+          <option value="{{ val }}" {% if filtro_form.setor.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="{{ filtro_form.numero_empenho.id_for_label }}" class="form-label">{{ filtro_form.numero_empenho.label }}</label>
+        <input type="text" name="{{ filtro_form.numero_empenho.html_name }}" id="{{ filtro_form.numero_empenho.id_for_label }}" value="{{ filtro_form.numero_empenho.value|default:'' }}" class="form-control" placeholder="Ex.: 2026NE0001">
+      </div>
+      <div class="col-md-3">
+        <label for="{{ filtro_form.objeto.id_for_label }}" class="form-label">{{ filtro_form.objeto.label }}</label>
+        <input type="text" name="{{ filtro_form.objeto.html_name }}" id="{{ filtro_form.objeto.id_for_label }}" value="{{ filtro_form.objeto.value|default:'' }}" class="form-control" placeholder="Digite o objeto">
+      </div>
+      <div class="col-md-2">
+        <label for="{{ filtro_form.nota_fiscal.id_for_label }}" class="form-label">{{ filtro_form.nota_fiscal.label }}</label>
+        <input type="text" name="{{ filtro_form.nota_fiscal.html_name }}" id="{{ filtro_form.nota_fiscal.id_for_label }}" value="{{ filtro_form.nota_fiscal.value|default:'' }}" class="form-control" placeholder="Nº da NF">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        <a href="{% url 'arp:utilizacao_list' %}" class="btn btn-outline-secondary">Limpar</a>
+      </div>
+    </form>
+  </div>
 </div>
 
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Valor Geral Utilizado</div>
+        <div class="h5 fw-bold text-success mb-0">R$ {{ valor_geral_utilizado|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover table-striped align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Setor</th>
+          <th>Empenho</th>
+          <th>Ata</th>
+          <th>Objeto</th>
+          <th>Data Utilização</th>
+          <th>Nota Fiscal</th>
+          <th>Data NF</th>
+          <th>Valor Utilizado</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for utilizacao in utilizacoes %}
+        <tr>
+          <td class="fw-semibold">#{{ utilizacao.id }}</td>
+          <td>{{ utilizacao.empenho.ata.setor.nome }}</td>
+          <td class="fw-semibold">{{ utilizacao.empenho.numero }}</td>
+          <td>{{ utilizacao.empenho.ata.numero }}</td>
+          <td>{{ utilizacao.empenho.ata.objeto }}</td>
+          <td>{{ utilizacao.data_utilizacao|date:"d/m/Y" }}</td>
+          <td>{{ utilizacao.nota_fiscal }}</td>
+          <td>{{ utilizacao.data_nota_fiscal|date:"d/m/Y" }}</td>
+          <td class="fw-semibold">R$ {{ utilizacao.total_utilizado|floatformat:2 }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'arp:utilizacao_detail' utilizacao.pk %}" class="btn btn-sm btn-outline-info">Detalhes</a>
+            <a href="{% url 'arp:utilizacao_update' utilizacao.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+            <a href="{% url 'arp:utilizacao_delete' utilizacao.pk %}" class="btn btn-sm btn-outline-danger">Excluir</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="10" class="text-center text-muted py-4">Nenhuma utilização encontrada.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+    <span class="small text-muted">
+      Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} registro(s) · 8 por página)
+    </span>
+    <nav aria-label="Paginação">
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">Anterior</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% else %}
+        <li class="page-item"><a class="page-link" href="?page={{ num }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">{{ num }}</a></li>
+        {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">Próxima</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Próxima</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}

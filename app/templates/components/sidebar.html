@@ -87,6 +87,14 @@
             </li>
 
             <li class="nav-item">
+                <a href="{% url 'arp:relatorio_csv' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'relatorio_csv' %}active{% endif %}">
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    <span class="nav-text">Relatórios CSV</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a href="{% url 'arp:usuario_list' %}"
                    class="nav-link {% if request.resolver_match.url_name == 'usuario_list' %}active{% endif %}">
                     <i class="bi bi-people"></i>
@@ -118,4 +126,3 @@
     </div>
 
 </aside>
-

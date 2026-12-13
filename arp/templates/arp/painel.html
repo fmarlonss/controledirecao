@@ -95,6 +95,14 @@
                     value="{{ filtro_form.inicio_ate.value|default:'' }}"
                     class="form-control">
             </div>
+            <div class="col-md-3">
+                <label for="{{ filtro_form.setor.id_for_label }}" class="form-label">{{ filtro_form.setor.label }}</label>
+                <select name="{{ filtro_form.setor.html_name }}" id="{{ filtro_form.setor.id_for_label }}" class="form-select">
+                {% for val, label in filtro_form.setor.field.choices %}
+                <option value="{{ val }}" {% if filtro_form.setor.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+                </select>
+            </div>
 
             <!-- Botões -->
             <div class="col-md-2 d-flex gap-2">

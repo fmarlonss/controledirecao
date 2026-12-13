@@ -63,4 +63,5 @@ urlpatterns = [
     path("itens-utilizacao/<int:pk>/", views.ItemUtilizacaoDetailView.as_view(), name="item_utilizacao_detail"),
     path("itens-utilizacao/<int:pk>/editar/", views.ItemUtilizacaoUpdateView.as_view(), name="item_utilizacao_update"),
     path("itens-utilizacao/<int:pk>/excluir/", views.ItemUtilizacaoDeleteView.as_view(), name="item_utilizacao_delete"),
+    path("relatorios/csv/", views.RelatorioCsvView.as_view(), name="relatorio_csv"),
 ]
