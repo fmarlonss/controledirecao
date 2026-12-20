@@ -5,7 +5,7 @@ from django.db.utils import OperationalError, ProgrammingError
 
 class CadastrosConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
-    name = "cadastros"
+    name = "arp"
 
     def ready(self):
         # Evita rodar em comandos de gestão fora do servidor/migrate
