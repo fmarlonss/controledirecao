@@ -54,8 +54,8 @@ WSGI_APPLICATION = 'app.wsgi.application'
 
 import dj_database_url
 import os
-
-DATABASE_URL = os.getenv("DATABASE_URL")
+# os.getenv()
+DATABASE_URL = "postgresql://postgres:ExzsubaWsOWQkxYiCkfeioPALZtIaioR@postgres.railway.internal:5432/railway"
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.config(default=DATABASE_URL, conn_max_age=600)
