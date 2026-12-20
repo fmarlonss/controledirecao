@@ -109,3 +109,37 @@ MAILERS = {
 }
 
 # STATIC_ROOT = BASE_DIR / “staticfiles”
+import os
+from django.apps import AppConfig
+
+
+
+
+class CadastrosConfig(AppConfig):
+  default_auto_field = 'django.db.models.BigAutoField'
+  name = 'cadastros'
+
+
+  def ready(self):
+    try:
+      # Importa o modelo de usuário do seu app (ou do Django padrão)
+      from django.contrib.auth import get_user_model
+
+
+      Usuario = get_user_model()
+
+
+      email = os.getenv('EMAIL_ADMIN')
+      senha = os.getenv('SENHA_ADMIN')
+
+
+      if email and senha:
+        # Cria o superusuário apenas se ele ainda não existir no banco
+        if not Usuario.objects.filter(email=email).exists():
+          Usuario.objects.create_superuser(
+              username=email, email=email, password=senha
+          )
+          print('Superusuário criado com sucesso via apps.py!')
+    except Exception as e:
+      # Evita falhas no deploy caso as tabelas ainda não existam no banco
+      pass
