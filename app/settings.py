@@ -3,7 +3,13 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-)iw%&u0--=t#z-)yjqwcvq)4@5vh=mt!244v1kdy(rn15zdwn!'
+# SECURITY WARNING: keep the secret key used in production secret!
+TOKEN_CSRF = os.getenv('TOKEN_CSRF')
+if TOKEN_CSRF:
+    SECRET_KEY = TOKEN_CSRF
+    CSRF_TRUSTED_ORIGINS = ['https://web-production-d3790afa.up.railway.app']
+else:
+    SECRET_KEY = 'django-insecure-(hmi*chx_15bp6*abb1v=hmu30t05!4s7yv5rof5a3m$aahadw'
 
 DEBUG = True
 
@@ -56,7 +62,7 @@ WSGI_APPLICATION = 'app.wsgi.application'
 import dj_database_url
 
 # os.getenv()
-DATABASE_URL = "postgresql://postgres:ExzsubaWsOWQkxYiCkfeioPALZtIaioR@postgres.railway.internal:5432/railway"
+DATABASE_URL = os.getenv("DATABASE_URL")
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.config(default=DATABASE_URL, conn_max_age=600)
