@@ -1,12 +1,10 @@
 from decimal import Decimal
-
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Sum
 from django.db.models.functions import Coalesce
 from django.forms import BaseInlineFormSet
 from django.utils.html import format_html
-
 from .models import (ZERO, Ata, Empenho, ItemAta, ItemEmpenho, ItemUtilizacao, Setor, Utilizacao,
                      hoje)
 

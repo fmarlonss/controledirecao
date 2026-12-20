@@ -280,6 +280,7 @@ class EmpenhoFiltroForm(forms.Form):
     fornecedor = forms.CharField(label="Fornecedor", required=False)
     objeto = forms.CharField(label="Objeto", required=False)
 
+
 def validar_itens_ata(formset):
     if formset.is_bound and any(formset.errors):
         return
@@ -376,6 +377,7 @@ def validar_itens_utilizacao(formset, empenho_id):
             raise ValidationError(
                 f"Material {codigo}: quantidade ({qtd}) maior que o saldo do empenho ({saldo})."
             )
+
 
 class UtilizacaoFiltroForm(forms.Form):
     setor = forms.ModelChoiceField(

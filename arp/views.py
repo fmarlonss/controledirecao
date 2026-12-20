@@ -21,7 +21,6 @@ from django.views.generic import (
     TemplateView,
     UpdateView,
 )
-
 from .forms import (
     MENSAGEM_REGISTRO_SUCESSO,
     AtaFiltroForm,
@@ -82,7 +81,7 @@ class MensagemSucessoMixin:
         return self.form_valid_delete(request, *args, **kwargs)
 
 
-class PainelGeralView(LoginRequiredMixin,TemplateView):
+class PainelGeralView(LoginRequiredMixin, TemplateView):
     template_name = "arp/painel.html"
 
     def get_context_data(self, **kwargs):
@@ -156,8 +155,7 @@ class PainelGeralView(LoginRequiredMixin,TemplateView):
         return context
 
 
-# ----------------------------------------------------------------------------- SETOR
-class SetorListView(LoginRequiredMixin,ListView):
+class SetorListView(LoginRequiredMixin, ListView):
     model = Setor
     template_name = "arp/setor_list.html"
     context_object_name = "setores"
@@ -167,21 +165,21 @@ class SetorListView(LoginRequiredMixin,ListView):
         return super().get_queryset().annotate(total_atas=Count("atas"))
 
 
-class SetorCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
+class SetorCreateView(LoginRequiredMixin, MensagemSucessoMixin, CreateView):
     model = Setor
     form_class = SetorForm
     template_name = "arp/setor_form.html"
     success_url = reverse_lazy("arp:setor_list")
 
 
-class SetorUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
+class SetorUpdateView(LoginRequiredMixin, MensagemSucessoMixin, UpdateView):
     model = Setor
     form_class = SetorForm
     template_name = "arp/setor_form.html"
     success_url = reverse_lazy("arp:setor_list")
 
 
-class SetorDeleteView(LoginRequiredMixin,MensagemSucessoMixin, DeleteView):
+class SetorDeleteView(LoginRequiredMixin, MensagemSucessoMixin, DeleteView):
     model = Setor
     template_name = "arp/setor_confirm_delete.html"
     success_url = reverse_lazy("arp:setor_list")
@@ -189,7 +187,7 @@ class SetorDeleteView(LoginRequiredMixin,MensagemSucessoMixin, DeleteView):
 
 
 # ----------------------------------------------------------------------------- USUÁRIO
-class UsuarioListView(LoginRequiredMixin,ListView):
+class UsuarioListView(LoginRequiredMixin, ListView):
     model = User
     template_name = "arp/usuario_list.html"
     context_object_name = "usuarios"
@@ -197,14 +195,14 @@ class UsuarioListView(LoginRequiredMixin,ListView):
     paginate_by = PAGINACAO_PADRAO
 
 
-class UsuarioCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
+class UsuarioCreateView(LoginRequiredMixin, MensagemSucessoMixin, CreateView):
     model = User
     form_class = UsuarioCreateForm
     template_name = "arp/usuario_form.html"
     success_url = reverse_lazy("arp:usuario_list")
 
 
-class UsuarioUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
+class UsuarioUpdateView(LoginRequiredMixin, MensagemSucessoMixin, UpdateView):
     model = User
     fields = ["username", "first_name", "last_name", "email", "is_staff", "is_active"]
     template_name = "arp/usuario_form.html"
@@ -212,7 +210,7 @@ class UsuarioUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
     mensagem_sucesso = "Usuário registrado com sucesso!"
 
 
-class UsuarioDeleteView(LoginRequiredMixin,MensagemSucessoMixin, DeleteView):
+class UsuarioDeleteView(LoginRequiredMixin, MensagemSucessoMixin, DeleteView):
     model = User
     template_name = "arp/usuario_confirm_delete.html"
     success_url = reverse_lazy("arp:usuario_list")
@@ -220,7 +218,7 @@ class UsuarioDeleteView(LoginRequiredMixin,MensagemSucessoMixin, DeleteView):
 
 
 # ----------------------------------------------------------------------------- ATA DE REGISTRO DE PREÇO
-class AtaListView(LoginRequiredMixin,ListView):
+class AtaListView(LoginRequiredMixin, ListView):
     model = Ata
     template_name = "arp/ata_list.html"
     context_object_name = "atas"
@@ -271,7 +269,7 @@ class AtaListView(LoginRequiredMixin,ListView):
         return context
 
 
-class AtaDetailView(LoginRequiredMixin,DetailView):
+class AtaDetailView(LoginRequiredMixin, DetailView):
     model = Ata
     template_name = "arp/ata_detail.html"
     context_object_name = "ata"
@@ -293,7 +291,7 @@ class AtaDetailView(LoginRequiredMixin,DetailView):
             )
         )
 
-class AtaCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
+class AtaCreateView(LoginRequiredMixin, MensagemSucessoMixin, CreateView):
     model = Ata
     form_class = AtaForm
     template_name = "arp/ata_form.html"
@@ -326,7 +324,7 @@ class AtaCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
         return redirect(self.get_success_url())
 
 
-class AtaUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
+class AtaUpdateView(LoginRequiredMixin, MensagemSucessoMixin, UpdateView):
     model = Ata
     form_class = AtaForm
     template_name = "arp/ata_form.html"
@@ -359,7 +357,7 @@ class AtaUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
         return redirect(self.get_success_url())
 
 
-class AtaDeleteView(LoginRequiredMixin,MensagemSucessoMixin, DeleteView):
+class AtaDeleteView(LoginRequiredMixin, MensagemSucessoMixin, DeleteView):
     model = Ata
     template_name = "arp/ata_confirm_delete.html"
     success_url = reverse_lazy("arp:ata_list")
@@ -431,7 +429,7 @@ class ItemAtaDeleteView(MensagemSucessoMixin, DeleteView):
 
 
 # ----------------------------------------------------------------------------- EMPENHO
-class EmpenhoListView(LoginRequiredMixin,ListView):
+class EmpenhoListView(LoginRequiredMixin, ListView):
     model = Empenho
     template_name = "arp/empenho_list.html"
     context_object_name = "empenhos"
@@ -466,7 +464,7 @@ class EmpenhoListView(LoginRequiredMixin,ListView):
         return context
 
 
-class EmpenhoDetailView(LoginRequiredMixin,DetailView):
+class EmpenhoDetailView(LoginRequiredMixin, DetailView):
     model = Empenho
     template_name = "arp/empenho_detail.html"
     context_object_name = "empenho"
@@ -486,8 +484,9 @@ class EmpenhoDetailView(LoginRequiredMixin,DetailView):
                 )
             )
         )
-    
-class EmpenhoCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
+
+
+class EmpenhoCreateView(LoginRequiredMixin, MensagemSucessoMixin, CreateView):
     model = Empenho
     form_class = EmpenhoForm
     template_name = "arp/empenho_form.html"
@@ -523,7 +522,7 @@ class EmpenhoCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
         return redirect(self.get_success_url())
 
 
-class EmpenhoUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
+class EmpenhoUpdateView(LoginRequiredMixin, MensagemSucessoMixin, UpdateView):
     model = Empenho
     form_class = EmpenhoForm
     template_name = "arp/empenho_form.html"
@@ -556,7 +555,7 @@ class EmpenhoUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
         return redirect(self.get_success_url())
 
 
-class EmpenhoDeleteView(LoginRequiredMixin,MensagemSucessoMixin, DeleteView):
+class EmpenhoDeleteView(LoginRequiredMixin, MensagemSucessoMixin, DeleteView):
     model = Empenho
     template_name = "arp/empenho_confirm_delete.html"
     success_url = reverse_lazy("arp:empenho_list")
@@ -607,7 +606,7 @@ class ItemEmpenhoDeleteView(MensagemSucessoMixin, DeleteView):
 
 
 # ----------------------------------------------------------------------------- UTILIZAÇÃO
-class UtilizacaoListView(LoginRequiredMixin,ListView):
+class UtilizacaoListView(LoginRequiredMixin, ListView):
     model = Utilizacao
     template_name = "arp/utilizacao_list.html"
     context_object_name = "utilizacoes"
@@ -622,7 +621,7 @@ class UtilizacaoListView(LoginRequiredMixin,ListView):
         )
 
 
-class UtilizacaoDetailView(LoginRequiredMixin,DetailView):
+class UtilizacaoDetailView(LoginRequiredMixin, DetailView):
     model = Utilizacao
     template_name = "arp/utilizacao_detail.html"
     context_object_name = "utilizacao"
@@ -636,7 +635,7 @@ class UtilizacaoDetailView(LoginRequiredMixin,DetailView):
         )
 
 
-class UtilizacaoCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
+class UtilizacaoCreateView(LoginRequiredMixin, MensagemSucessoMixin, CreateView):
     model = Utilizacao
     form_class = UtilizacaoForm
     template_name = "arp/utilizacao_form.html"
@@ -672,7 +671,7 @@ class UtilizacaoCreateView(LoginRequiredMixin,MensagemSucessoMixin, CreateView):
         return redirect(self.get_success_url())
 
 
-class UtilizacaoUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
+class UtilizacaoUpdateView(LoginRequiredMixin, MensagemSucessoMixin, UpdateView):
     model = Utilizacao
     form_class = UtilizacaoForm
     template_name = "arp/utilizacao_form.html"
@@ -705,7 +704,7 @@ class UtilizacaoUpdateView(LoginRequiredMixin,MensagemSucessoMixin, UpdateView):
         return redirect(self.get_success_url())
 
 
-class UtilizacaoDeleteView(LoginRequiredMixin,MensagemSucessoMixin, DeleteView):
+class UtilizacaoDeleteView(LoginRequiredMixin, MensagemSucessoMixin, DeleteView):
     model = Utilizacao
     template_name = "arp/utilizacao_confirm_delete.html"
     success_url = reverse_lazy("arp:utilizacao_list")
@@ -1040,6 +1039,7 @@ class RelatorioCsvView(TemplateView):
             "itens_utilizacao": ItemUtilizacao.objects.count(),
         }
         return context
+
 
 class UtilizacaoListView(ListView):
     model = Utilizacao
