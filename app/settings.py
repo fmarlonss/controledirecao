@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -38,7 +39,7 @@ ROOT_URLCONF = 'app.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR / "app" / "templates")],
+        "DIRS": [BASE_DIR / "app" / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -53,7 +54,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'app.wsgi.application'
 
 import dj_database_url
-import os
+
 # os.getenv()
 DATABASE_URL = "postgresql://postgres:ExzsubaWsOWQkxYiCkfeioPALZtIaioR@postgres.railway.internal:5432/railway"
 if DATABASE_URL:
