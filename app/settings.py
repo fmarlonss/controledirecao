@@ -15,7 +15,7 @@ else:
 
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["web-production-d3790afa.up.railway.app/","localhost","127.0 0.1"]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
