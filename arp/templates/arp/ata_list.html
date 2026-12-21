@@ -74,11 +74,15 @@
                 </datalist>
 
             </div>
+
+            <!-- Setor -->
             <div class="col-md-4">
-                <label for="{{ filtro_form.setor.id_for_label }}" class="form-label">{{ filtro_form.setor.label }}</label>
+                <label for="{{ filtro_form.setor.id_for_label }}" class="form-label small fw-semibold text-secondary">
+                    {{ filtro_form.setor.label }}
+                </label>
                 <select name="{{ filtro_form.setor.html_name }}" id="{{ filtro_form.setor.id_for_label }}" class="form-select">
                 {% for val, label in filtro_form.setor.field.choices %}
-                <option value="{{ val }}" {% if filtro_form.setor.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                    <option value="{{ val }}" {% if filtro_form.setor.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
                 </select>
             </div>
@@ -378,7 +382,7 @@
                             {{ ata.processo }}
                         </td>
 
-                        <td class="fw-medium">
+                        <td class="fw-medium objeto-cell" title="{{ ata.fornecedor }}">
                             {{ ata.fornecedor }}
                         </td>
 
