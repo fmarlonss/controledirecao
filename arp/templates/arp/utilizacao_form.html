@@ -79,7 +79,11 @@
       else if (el.tagName === "SELECT") el.classList.add("form-select");
       else if (el.type !== "hidden") el.classList.add("form-control");
     });
-    if (typeof aplicarMaiuscula === "function") aplicarMaiuscula(container || document);
+    if (typeof aplicarMaiuscula === "function") {
+      (container || document).querySelectorAll("input[type='text'], textarea").forEach(function (el) {
+        aplicarMaiuscula(el);
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", function () {

@@ -14,7 +14,7 @@
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-body">
     <form method="get" class="row g-3 align-items-end">
-      <div class="col-md-3">
+      <div class="col-md-2">
         <label for="{{ filtro_form.setor.id_for_label }}" class="form-label">{{ filtro_form.setor.label }}</label>
         <select name="{{ filtro_form.setor.html_name }}" id="{{ filtro_form.setor.id_for_label }}" class="form-select">
           {% for val, label in filtro_form.setor.field.choices %}
@@ -26,7 +26,7 @@
         <label for="{{ filtro_form.numero_empenho.id_for_label }}" class="form-label">{{ filtro_form.numero_empenho.label }}</label>
         <input type="text" name="{{ filtro_form.numero_empenho.html_name }}" id="{{ filtro_form.numero_empenho.id_for_label }}" value="{{ filtro_form.numero_empenho.value|default:'' }}" class="form-control" placeholder="Ex.: 2026NE0001">
       </div>
-      <div class="col-md-3">
+      <div class="col-md-2">
         <label for="{{ filtro_form.objeto.id_for_label }}" class="form-label">{{ filtro_form.objeto.label }}</label>
         <input type="text" name="{{ filtro_form.objeto.html_name }}" id="{{ filtro_form.objeto.id_for_label }}" value="{{ filtro_form.objeto.value|default:'' }}" class="form-control" placeholder="Digite o objeto">
       </div>
@@ -34,8 +34,24 @@
         <label for="{{ filtro_form.nota_fiscal.id_for_label }}" class="form-label">{{ filtro_form.nota_fiscal.label }}</label>
         <input type="text" name="{{ filtro_form.nota_fiscal.html_name }}" id="{{ filtro_form.nota_fiscal.id_for_label }}" value="{{ filtro_form.nota_fiscal.value|default:'' }}" class="form-control" placeholder="Nº da NF">
       </div>
-      <div class="col-md-2 d-flex gap-2">
-        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+      <div class="col-md-2">
+        <label for="{{ filtro_form.processo.id_for_label }}" class="form-label">{{ filtro_form.processo.label }}</label>
+        <input type="text" name="{{ filtro_form.processo.html_name }}" id="{{ filtro_form.processo.id_for_label }}" value="{{ filtro_form.processo.value|default:'' }}" class="form-control" placeholder="Ex.: 2026/00123">
+      </div>
+      <div class="col-md-2">
+        <label for="{{ filtro_form.nota_liquidacao.id_for_label }}" class="form-label">{{ filtro_form.nota_liquidacao.label }}</label>
+        <input type="text" name="{{ filtro_form.nota_liquidacao.html_name }}" id="{{ filtro_form.nota_liquidacao.id_for_label }}" value="{{ filtro_form.nota_liquidacao.value|default:'' }}" class="form-control" placeholder="Nº da NL">
+      </div>
+      <div class="col-md-2">
+        <label for="{{ filtro_form.situacao.id_for_label }}" class="form-label">{{ filtro_form.situacao.label }}</label>
+        <select name="{{ filtro_form.situacao.html_name }}" id="{{ filtro_form.situacao.id_for_label }}" class="form-select">
+          {% for val, label in filtro_form.situacao.field.choices %}
+          <option value="{{ val }}" {% if filtro_form.situacao.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-10 d-flex justify-content-end gap-2">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
         <a href="{% url 'arp:utilizacao_list' %}" class="btn btn-outline-secondary">Limpar</a>
       </div>
     </form>
@@ -66,6 +82,9 @@
           <th>Data Utilização</th>
           <th>Nota Fiscal</th>
           <th>Data NF</th>
+          <th>Processo</th>
+          <th>Nota de Liquidação</th>
+          <th>Situação</th>
           <th>Valor Utilizado</th>
           <th class="text-end">Ações</th>
         </tr>
@@ -73,15 +92,28 @@
       <tbody>
         {% for utilizacao in utilizacoes %}
         <tr>
-          <td class="fw-semibold">#{{ utilizacao.id }}</td>
-          <td>{{ utilizacao.empenho.ata.setor.nome }}</td>
-          <td class="fw-semibold">{{ utilizacao.empenho.numero }}</td>
-          <td>{{ utilizacao.empenho.ata.numero }}</td>
-          <td>{{ utilizacao.empenho.ata.objeto }}</td>
-          <td>{{ utilizacao.data_utilizacao|date:"d/m/Y" }}</td>
-          <td>{{ utilizacao.nota_fiscal }}</td>
-          <td>{{ utilizacao.data_nota_fiscal|date:"d/m/Y" }}</td>
-          <td class="fw-semibold">R$ {{ utilizacao.total_utilizado|floatformat:2 }}</td>
+          <td class="fw-semibold objeto-cell" title="#{{ utilizacao.id }}">#{{ utilizacao.id }}</td>
+          <td class="text-nowrap">{{ utilizacao.empenho.ata.setor.nome }}</td>
+          <td class="fw-semibold text-nowrap">{{ utilizacao.empenho.numero }}</td>
+          <td class="text-nowrap">{{ utilizacao.empenho.ata.numero }}</td>
+          <td class="objeto-cell" title="{{ utilizacao.empenho.ata.objeto }}">{{ utilizacao.empenho.ata.objeto }}</td>
+          <td class="objeto-cell" title="{{ utilizacao.data_utilizacao|date:"d/m/Y" }}">{{ utilizacao.data_utilizacao|date:"d/m/Y" }}</td>
+          <td class="objeto-cell" title="{{ utilizacao.nota_fiscal }}">{{ utilizacao.nota_fiscal }}</td>
+          <td class="objeto-cell" title="{{ utilizacao.data_nota_fiscal|date:"d/m/Y" }}">{{ utilizacao.data_nota_fiscal|date:"d/m/Y" }}</td>
+          <td>{{ utilizacao.processo|default:"—" }}</td>
+          <td class="objeto-cell" title="{{ utilizacao.nota_liquidacao|default:"—" }}">{{ utilizacao.nota_liquidacao|default:"—" }}</td>
+          <td class="objeto-cell" title="{{ utilizacao.get_situacao_display }}">
+            {% if utilizacao.situacao == "FINALIZADO" %}
+              <span class="badge text-bg-success">{{ utilizacao.get_situacao_display }}</span>
+            {% elif utilizacao.situacao == "CANCELADO" %}
+              <span class="badge text-bg-danger">{{ utilizacao.get_situacao_display }}</span>
+            {% elif utilizacao.situacao == "ANDAMENTO" %}
+              <span class="badge text-bg-primary">{{ utilizacao.get_situacao_display }}</span>
+            {% else %}
+              <span class="badge text-bg-secondary">{{ utilizacao.get_situacao_display }}</span>
+            {% endif %}
+          </td>
+          <td class="fw-semibold objeto-cell" title="R$ {{ utilizacao.total_utilizado|floatformat:2 }}">R$ {{ utilizacao.total_utilizado|floatformat:2 }}</td>
           <td class="text-end text-nowrap">
             <a href="{% url 'arp:utilizacao_detail' utilizacao.pk %}" class="btn btn-sm btn-outline-info">Detalhes</a>
             <a href="{% url 'arp:utilizacao_update' utilizacao.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
@@ -90,7 +122,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="10" class="text-center text-muted py-4">Nenhuma utilização encontrada.</td>
+          <td colspan="13" class="text-center text-muted py-4">Nenhuma utilização encontrada.</td>
         </tr>
         {% endfor %}
       </tbody>

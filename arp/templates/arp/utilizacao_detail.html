@@ -15,10 +15,44 @@
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-body">
     <div class="row g-3">
-      <div class="col-md-3"><div class="text-muted small">Empenho</div><div class="fw-semibold">{{ utilizacao.empenho.numero }}</div></div>
-      <div class="col-md-3"><div class="text-muted small">Ata</div><div class="fw-semibold">{{ utilizacao.empenho.ata.numero }}</div></div>
-      <div class="col-md-3"><div class="text-muted small">Data da Utilização</div><div class="fw-semibold">{{ utilizacao.data_utilizacao|date:"d/m/Y" }}</div></div>
-      <div class="col-md-3"><div class="text-muted small">Nota Fiscal</div><div class="fw-semibold">{{ utilizacao.nota_fiscal }} ({{ utilizacao.data_nota_fiscal|date:"d/m/Y" }})</div></div>
+      <div class="col-md-3">
+        <div class="text-muted small">Empenho</div>
+        <div class="fw-semibold">{{ utilizacao.empenho.numero }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Ata</div>
+        <div class="fw-semibold">{{ utilizacao.empenho.ata.numero }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Data da Utilização</div>
+        <div class="fw-semibold">{{ utilizacao.data_utilizacao|date:"d/m/Y" }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Nota Fiscal</div>
+        <div class="fw-semibold">{{ utilizacao.nota_fiscal }} ({{ utilizacao.data_nota_fiscal|date:"d/m/Y" }})</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Processo</div>
+        <div class="fw-semibold">{{ utilizacao.processo|default:"—" }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Nota de Liquidação</div>
+        <div class="fw-semibold">{{ utilizacao.nota_liquidacao|default:"—" }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Situação</div>
+        <div class="fw-semibold">
+          {% if utilizacao.situacao == "FINALIZADO" %}
+            <span class="badge text-bg-success">{{ utilizacao.get_situacao_display }}</span>
+          {% elif utilizacao.situacao == "CANCELADO" %}
+            <span class="badge text-bg-danger">{{ utilizacao.get_situacao_display }}</span>
+          {% elif utilizacao.situacao == "ANDAMENTO" %}
+            <span class="badge text-bg-primary">{{ utilizacao.get_situacao_display }}</span>
+          {% else %}
+            <span class="badge text-bg-secondary">{{ utilizacao.get_situacao_display }}</span>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </div>
 </div>
