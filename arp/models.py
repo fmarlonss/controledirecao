@@ -302,13 +302,36 @@ class ItemEmpenho(models.Model):
 
 # ----------------------------------------------------------------------------- utilização do empenho
 class Utilizacao(models.Model):
-    empenho = models.ForeignKey(Empenho, verbose_name="número do empenho", on_delete=models.PROTECT,
-                                related_name="utilizacoes")
+    class Situacao(models.TextChoices):
+        ANDAMENTO = "ANDAMENTO", "ANDAMENTO"
+        SOLICITADO = "SOLICITADO", "SOLICITADO"
+        CANCELADO = "CANCELADO", "CANCELADO"
+        FINALIZADO = "FINALIZADO", "FINALIZADO"
+
+    empenho = models.ForeignKey(
+        Empenho,
+        verbose_name="número do empenho",
+        on_delete=models.PROTECT,
+        related_name="utilizacoes",
+    )
     data_utilizacao = models.DateField("data da utilização")
     nota_fiscal = models.CharField("nota fiscal", max_length=50)
     data_nota_fiscal = models.DateField("data da nota fiscal")
+    processo = models.CharField("processo", max_length=100, blank=True, null=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    situacao = models.CharField(
+        "situação",
+        max_length=20,
+        choices=Situacao.choices,
+        default=Situacao.SOLICITADO,
+    )
+    nota_liquidacao = models.CharField(
+        "nota de liquidação",
+        max_length=100,
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         verbose_name = "utilização"
@@ -320,6 +343,10 @@ class Utilizacao(models.Model):
 
     def save(self, *args, **kwargs):
         self.nota_fiscal = maiuscula(self.nota_fiscal)
+        if self.processo:
+            self.processo = maiuscula(self.processo)
+        if self.nota_liquidacao:
+            self.nota_liquidacao = maiuscula(self.nota_liquidacao)
         super().save(*args, **kwargs)
 
     @property

@@ -156,12 +156,16 @@ class UtilizacaoForm(forms.ModelForm):
             "data_utilizacao",
             "nota_fiscal",
             "data_nota_fiscal",
+            "processo",
+            "situacao",
+            "nota_liquidacao",
         ]
         widgets = {
             "data_utilizacao": forms.DateInput(attrs={"type": "date"}),
             "data_nota_fiscal": forms.DateInput(attrs={"type": "date"}),
+            "processo": forms.TextInput(attrs={"placeholder": "Opcional · Ex.: 2026/00123"}),
+            "nota_liquidacao": forms.TextInput(attrs={"placeholder": "Ex.: 2026NL0001"}),
         }
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.pk:
@@ -217,6 +221,11 @@ VIGENCIA_CHOICES = [
     ("", "Todas"),
     ("vigente", "Vigente"),
     ("vencida", "Vencida"),
+]
+
+SITUACAO_FILTRO_CHOICES = [
+    ("", "Todas"),
+    *Utilizacao.Situacao.choices,
 ]
 
 
@@ -389,3 +398,6 @@ class UtilizacaoFiltroForm(forms.Form):
     numero_empenho = forms.CharField(label="Número do empenho", required=False)
     objeto = forms.CharField(label="Objeto", required=False)
     nota_fiscal = forms.CharField(label="Nota fiscal", required=False)
+    processo = forms.CharField(label="Processo", required=False)
+    nota_liquidacao = forms.CharField(label="Nota de liquidação", required=False)
+    situacao = forms.ChoiceField(label="Situação", choices=SITUACAO_FILTRO_CHOICES, required=False)

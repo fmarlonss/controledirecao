@@ -413,24 +413,67 @@ class ItemUtilizacaoInline(admin.TabularInline):
         return obj.item_empenho.saldo_quantidade if obj.pk else "—"
 
 
+
 @admin.register(Utilizacao)
 class UtilizacaoAdmin(admin.ModelAdmin):
     inlines = [ItemUtilizacaoInline]
-    list_display = ("id", "empenho", "ata_col", "fornecedor_col", "data_utilizacao", "nota_fiscal",
-                    "data_nota_fiscal", "v_utilizado")
+    list_display = (
+        "id",
+        "empenho",
+        "ata_col",
+        "fornecedor_col",
+        "data_utilizacao",
+        "nota_fiscal",
+        "data_nota_fiscal",
+        "processo",
+        "nota_liquidacao",
+        "situacao",
+        "v_utilizado",
+    )
     list_display_links = ("id", "empenho")
-    list_filter = ("data_utilizacao", "data_nota_fiscal", "empenho__ata__setor")
-    search_fields = ("nota_fiscal", "empenho__numero", "empenho__ata__numero", "empenho__ata__fornecedor")
+    list_filter = ("situacao", "data_utilizacao", "data_nota_fiscal", "empenho__ata__setor")
+    search_fields = (
+        "nota_fiscal",
+        "processo",
+        "nota_liquidacao",
+        "empenho__numero",
+        "empenho__ata__numero",
+        "empenho__ata__fornecedor",
+    )
     date_hierarchy = "data_utilizacao"
     list_select_related = ("empenho__ata",)
     save_on_top = True
-    readonly_fields = ("i_ata", "i_validade", "i_cota", "i_proc_ata", "i_valor_empenho", "i_proc_empenho",
-                       "i_fornecedor", "i_saldo_empenho")
+    readonly_fields = (
+        "i_ata",
+        "i_validade",
+        "i_cota",
+        "i_proc_ata",
+        "i_valor_empenho",
+        "i_proc_empenho",
+        "i_fornecedor",
+        "i_saldo_empenho",
+    )
     fieldsets = (
-        ("Utilização", {"fields": (("empenho", "data_utilizacao"), ("nota_fiscal", "data_nota_fiscal"))}),
-        ("Dados do empenho e da ata", {"fields": (("i_ata", "i_validade", "i_cota"),
-                                                  ("i_proc_ata", "i_valor_empenho", "i_proc_empenho"),
-                                                  ("i_fornecedor", "i_saldo_empenho"))}),
+        (
+            "Utilização",
+            {
+                "fields": (
+                    ("empenho", "data_utilizacao"),
+                    ("nota_fiscal", "data_nota_fiscal", "processo"),
+                    ("situacao", "nota_liquidacao"),
+                )
+            },
+        ),
+        (
+            "Dados do empenho e da ata",
+            {
+                "fields": (
+                    ("i_ata", "i_validade", "i_cota"),
+                    ("i_proc_ata", "i_valor_empenho", "i_proc_empenho"),
+                    ("i_fornecedor", "i_saldo_empenho"),
+                )
+            },
+        ),
     )
 
     def get_queryset(self, request):

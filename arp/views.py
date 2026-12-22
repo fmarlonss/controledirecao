@@ -250,9 +250,9 @@ class AtaListView(LoginRequiredMixin, ListView):
             elif vigencia == "vencida":
                 qs = qs.filter(validade__lt=data_hoje)
             if elaboracao_de:
-                qs = qs.filter(criado_em__date__gte=elaboracao_de)
+                qs = qs.filter(inicio_vigencia__gte=elaboracao_de)
             if elaboracao_ate:
-                qs = qs.filter(criado_em__date__lte=elaboracao_ate)
+                qs = qs.filter(inicio_vigencia__lte=elaboracao_ate)
         return qs
 
     def get_context_data(self, **kwargs):
@@ -267,7 +267,6 @@ class AtaListView(LoginRequiredMixin, ListView):
         context["saldo_geral_ata"] = sum((a.saldo_a_empenhar for a in atas), ZERO)
         context["valor_geral"] = context["valor_geral_ata"]
         return context
-
 
 class AtaDetailView(LoginRequiredMixin, DetailView):
     model = Ata
@@ -605,7 +604,6 @@ class ItemEmpenhoDeleteView(MensagemSucessoMixin, DeleteView):
     mensagem_sucesso = "Item do empenho excluído com sucesso!"
 
 
-# ----------------------------------------------------------------------------- UTILIZAÇÃO
 class UtilizacaoListView(LoginRequiredMixin, ListView):
     model = Utilizacao
     template_name = "arp/utilizacao_list.html"
@@ -613,12 +611,46 @@ class UtilizacaoListView(LoginRequiredMixin, ListView):
     paginate_by = PAGINACAO_PADRAO
 
     def get_queryset(self):
-        return (
+        qs = (
             super()
             .get_queryset()
             .select_related("empenho", "empenho__ata", "empenho__ata__setor")
             .annotate(total_utilizado=Coalesce(Sum("itens__valor_utilizado"), ZERO))
         )
+        form = UtilizacaoFiltroForm(self.request.GET)
+        if form.is_valid():
+            setor = form.cleaned_data.get("setor")
+            numero_empenho = form.cleaned_data.get("numero_empenho")
+            objeto = form.cleaned_data.get("objeto")
+            nota_fiscal = form.cleaned_data.get("nota_fiscal")
+            processo = form.cleaned_data.get("processo")
+            nota_liquidacao = form.cleaned_data.get("nota_liquidacao")
+            situacao = form.cleaned_data.get("situacao")
+
+            if setor:
+                qs = qs.filter(empenho__ata__setor=setor)
+            if numero_empenho:
+                qs = qs.filter(empenho__numero__icontains=numero_empenho.strip())
+            if objeto:
+                qs = qs.filter(empenho__ata__objeto__icontains=objeto.strip())
+            if nota_fiscal:
+                qs = qs.filter(nota_fiscal__icontains=nota_fiscal.strip())
+            if nota_liquidacao:
+                qs = qs.filter(nota_liquidacao__icontains=nota_liquidacao.strip())
+            if situacao:
+                qs = qs.filter(situacao=situacao)
+            if nota_fiscal:
+                qs = qs.filter(nota_fiscal__icontains=nota_fiscal.strip())
+            if processo:
+                qs = qs.filter(processo__icontains=processo.strip())
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        utilizacoes = list(self.object_list)
+        context["filtro_form"] = UtilizacaoFiltroForm(self.request.GET)
+        context["valor_geral_utilizado"] = sum((u.total_utilizado for u in utilizacoes), ZERO)
+        return context
 
 
 class UtilizacaoDetailView(LoginRequiredMixin, DetailView):
@@ -973,6 +1005,9 @@ class RelatorioCsvView(TemplateView):
                 "DATA UTILIZAÇÃO",
                 "NOTA FISCAL",
                 "DATA NOTA FISCAL",
+                "PROCESSO",
+                "NOTA DE LIQUIDAÇÃO",
+                "SITUAÇÃO",
                 "VALOR UTILIZADO (R$)",
             ])
             qs = (
@@ -989,6 +1024,9 @@ class RelatorioCsvView(TemplateView):
                     u.data_utilizacao.strftime("%d/%m/%Y") if u.data_utilizacao else "",
                     self._upper(u.nota_fiscal),
                     u.data_nota_fiscal.strftime("%d/%m/%Y") if u.data_nota_fiscal else "",
+                    self._upper(u.processo),
+                    self._upper(u.nota_liquidacao),
+                    self._upper(u.situacao),
                     self._fmt_moeda(u.total_utilizado),
                 ])
 
@@ -996,6 +1034,9 @@ class RelatorioCsvView(TemplateView):
             writer.writerow([
                 "ID UTILIZAÇÃO",
                 "NOTA FISCAL",
+                "PROCESSO",
+                "NOTA DE LIQUIDAÇÃO",
+                "SITUAÇÃO",
                 "NÚMERO DO EMPENHO",
                 "NÚMERO DA ATA",
                 "CÓDIGO",
@@ -1016,6 +1057,9 @@ class RelatorioCsvView(TemplateView):
                 writer.writerow([
                     item.utilizacao.id,
                     self._upper(item.utilizacao.nota_fiscal),
+                    self._upper(item.utilizacao.processo),
+                    self._upper(item.utilizacao.nota_liquidacao),
+                    self._upper(item.utilizacao.situacao),
                     self._upper(item.utilizacao.empenho.numero),
                     self._upper(item.utilizacao.empenho.ata.numero),
                     self._upper(item.item_empenho.item_ata.codigo),
@@ -1038,42 +1082,4 @@ class RelatorioCsvView(TemplateView):
             "utilizacoes": Utilizacao.objects.count(),
             "itens_utilizacao": ItemUtilizacao.objects.count(),
         }
-        return context
-
-
-class UtilizacaoListView(ListView):
-    model = Utilizacao
-    template_name = "arp/utilizacao_list.html"
-    context_object_name = "utilizacoes"
-    paginate_by = PAGINACAO_PADRAO
-
-    def get_queryset(self):
-        qs = (
-            super()
-            .get_queryset()
-            .select_related("empenho", "empenho__ata", "empenho__ata__setor")
-            .annotate(total_utilizado=Coalesce(Sum("itens__valor_utilizado"), ZERO))
-        )
-        form = UtilizacaoFiltroForm(self.request.GET)
-        if form.is_valid():
-            setor = form.cleaned_data.get("setor")
-            numero_empenho = form.cleaned_data.get("numero_empenho")
-            objeto = form.cleaned_data.get("objeto")
-            nota_fiscal = form.cleaned_data.get("nota_fiscal")
-
-            if setor:
-                qs = qs.filter(empenho__ata__setor=setor)
-            if numero_empenho:
-                qs = qs.filter(empenho__numero__icontains=numero_empenho.strip())
-            if objeto:
-                qs = qs.filter(empenho__ata__objeto__icontains=objeto.strip())
-            if nota_fiscal:
-                qs = qs.filter(nota_fiscal__icontains=nota_fiscal.strip())
-        return qs
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        utilizacoes = list(self.object_list)
-        context["filtro_form"] = UtilizacaoFiltroForm(self.request.GET)
-        context["valor_geral_utilizado"] = sum((u.total_utilizado for u in utilizacoes), ZERO)
         return context
